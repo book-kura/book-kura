@@ -218,8 +218,7 @@
       <span class="brand-icon">☕</span>
       <span>マンガ蔵</span>
     </a>
-    <!-- ※実際のXアカウントIDに合わせてURLを確認してください -->
-    <a href="[https://x.com/book___kura](https://x.com/book___kura)" target="_blank" rel="noopener noreferrer" class="x-btn">𝕏 速報をフォロー</a>
+    <a id="xFollowLink" href="#" target="_blank" rel="noopener noreferrer" class="x-btn">𝕏 速報をフォロー</a>
   </div>
 </header>
 
@@ -285,6 +284,17 @@
 
 <script>
 (async function() {
+  const PROTO = "https:" + "//";
+  const X_BASE = PROTO + "x.com/";
+  const AMZ_BASE = PROTO + "www.amazon.co.jp/";
+  const X_USER = "book___kura";
+
+  // コピー崩れ防止：JSで安全にURLをセット
+  const followEl = document.getElementById("xFollowLink");
+  if (followEl) {
+    followEl.href = X_BASE + X_USER;
+  }
+
   let articles = [];
   let activeTag = "ALL";
   let query = "";
@@ -338,7 +348,7 @@
               seen.add(t);
               matchedBooks.push({
                 t, a: "", d: art.tag, b: "掲載作品", c: "特集記事内で紹介中のタイトルです。",
-                u: `[https://www.amazon.co.jp/s?k=$](https://www.amazon.co.jp/s?k=$){encodeURIComponent(t + " Kindle")}&i=digital-text&tag=skusagi8655-22`,
+                u: AMZ_BASE + "s?k=" + encodeURIComponent(t + " Kindle") + "&i=digital-text&tag=skusagi8655-22",
                 artTitle: art.title, artPath: art.path, artDate: art.date
               });
             }
@@ -424,7 +434,6 @@
     render();
   });
 
-  // 404防止：外部x_post.txtではなく、すでに取得済みのarticles[0]からX投稿画面を直接開く
   document.getElementById("xSharePostBtn")?.addEventListener("click", () => {
     if (!articles.length) {
       alert("記事データがまだ読み込まれていません。数秒後に再度お試しください。");
@@ -437,8 +446,7 @@
       (latest.titles || []).slice(0, 3).map(t => `・『${t}』`).join("\n") +
       `\nほか厳選${latest.count || 0}作品を掲載📚\n\n▼ 一覧はこちら\n${articleUrl}\n#Kindleセール #漫画好きと繋がりたい`
     );
-    const intentUrl = "[https://x.com/intent/tweet?text=](https://x.com/intent/tweet?text=)" + encodeURIComponent(text);
-    window.location.href = intentUrl;
+    window.location.href = X_BASE + "intent/tweet?text=" + encodeURIComponent(text);
   });
 
   render();
