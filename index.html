@@ -17,7 +17,6 @@
     a { color: inherit; text-decoration: none; }
     img { max-width: 100%; display: block; }
 
-    /* ヘッダー */
     .site-header {
       background: rgba(250, 246, 240, 0.95);
       border-bottom: 1px solid #E6DCD0;
@@ -71,14 +70,12 @@
       display: inline-block;
     }
 
-    /* メインコンテナ */
     .container {
       max-width: 860px;
       margin: 0 auto;
       padding: 20px 16px 48px;
     }
 
-    /* ヒーローバナー */
     .hero-card {
       border-radius: 16px;
       overflow: hidden;
@@ -89,11 +86,11 @@
     }
     .hero-img {
       width: 100%;
-      height: 220px;
+      height: 200px;
       object-fit: cover;
-      object-position: center;
+      object-position: left center;
     }
-    @media (max-width: 600px) { .hero-img { height: 150px; } }
+    @media (max-width: 600px) { .hero-img { height: 140px; } }
     .hero-caption {
       background: linear-gradient(90deg, #3E2723, #5D4037);
       color: #FAF6F0;
@@ -110,7 +107,6 @@
       font-size: 11px;
     }
 
-    /* 検索・フィルター枠 */
     .filter-box {
       background: #FFFFFF;
       border: 1px solid #E6DCD0;
@@ -119,20 +115,44 @@
       margin-bottom: 24px;
       box-shadow: 0 2px 6px rgba(62, 39, 35, 0.04);
     }
+    .search-wrap {
+      position: relative;
+      margin-bottom: 12px;
+    }
     .search-input {
       width: 100%;
       background: #FAF6F0;
       border: 1px solid #DFD3C3;
       border-radius: 12px;
-      padding: 10px 14px;
+      padding: 11px 38px 11px 14px;
       font-size: 14px;
       color: #3E2723;
-      margin-bottom: 12px;
       outline: none;
     }
     .search-input:focus {
       border-color: #8D6E63;
       background: #FFFFFF;
+    }
+    .clear-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #DFD3C3;
+      color: #3E2723;
+      border: none;
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      display: none;
+    }
+    .search-hint {
+      font-size: 11px;
+      color: #8D6E63;
+      margin: -6px 0 10px 2px;
     }
     .tag-bar {
       display: flex;
@@ -157,7 +177,6 @@
       border-color: #4A3222;
     }
 
-    /* 見出し */
     .sec-head {
       display: flex;
       align-items: flex-end;
@@ -184,9 +203,10 @@
       background: #EFE6D8;
       padding: 4px 12px;
       border-radius: 999px;
+      white-space: nowrap;
     }
 
-    /* 記事グリッド */
+    /* 特集記事カード */
     .article-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -204,11 +224,6 @@
       flex-direction: column;
       justify-content: space-between;
       box-shadow: 0 2px 8px rgba(62, 39, 35, 0.05);
-      transition: transform 0.15s, border-color 0.15s;
-    }
-    .article-card:hover {
-      border-color: #A1887F;
-      transform: translateY(-2px);
     }
     .card-meta {
       display: flex;
@@ -277,7 +292,85 @@
     .card-count { color: #795548; }
     .card-link { color: #4A3222; }
 
-    /* フッター */
+    /* 本ダイレクト検索結果カード */
+    .book-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .book-hit {
+      background: #FFFFFF;
+      border: 1px solid #E6DCD0;
+      border-radius: 14px;
+      padding: 15px;
+      box-shadow: 0 2px 6px rgba(62, 39, 35, 0.05);
+    }
+    .bh-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .bh-badge {
+      background: #4A3222;
+      color: #FAF6F0;
+      font-size: 11px;
+      font-weight: bold;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .bh-author {
+      font-size: 12px;
+      color: #795548;
+      font-weight: bold;
+    }
+    .bh-date {
+      font-size: 11px;
+      color: #A1887F;
+      margin-left: auto;
+    }
+    .bh-title {
+      margin: 0 0 4px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #3E2723;
+    }
+    .bh-deal {
+      margin: 0 0 6px;
+      font-size: 14px;
+      font-weight: 900;
+      color: #B71C1C;
+    }
+    .bh-comment {
+      margin: 0 0 12px;
+      font-size: 12px;
+      color: #6D4C41;
+    }
+    .bh-foot {
+      border-top: 1px solid #F5EFE6;
+      padding-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .bh-art-link {
+      font-size: 11px;
+      color: #795548;
+      text-decoration: underline;
+    }
+    .bh-amz-btn {
+      background: #4A3222;
+      color: #FAF6F0;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 8px 16px;
+      border-radius: 999px;
+      margin-left: auto;
+    }
+
     .site-footer {
       background: #3E2723;
       color: #D7CCC8;
@@ -322,7 +415,7 @@
         <span class="brand-icon">☕</span>
         <span>マンガ蔵<span class="brand-sub">Kindle名作・高還元セール速報</span></span>
       </a>
-      <a href="https://x.com/book___kura" target="_blank" rel="noopener noreferrer" class="x-btn">
+      <a href="[https://x.com/book___kura](https://x.com/book___kura)" target="_blank" rel="noopener noreferrer" class="x-btn">
         𝕏 速報をフォロー
       </a>
     </div>
@@ -338,7 +431,11 @@
     </section>
 
     <section class="filter-box">
-      <input id="searchInput" class="search-input" type="text" placeholder="🔍 作品名・著者・セール内容で検索（例：99円、50%還元、異世界、完結）">
+      <div class="search-wrap">
+        <input id="searchInput" class="search-input" type="text" placeholder="🔍 作品名・著者名を入力すると対象の本を直接検索できます">
+        <button id="clearBtn" class="clear-btn" type="button" aria-label="クリア">×</button>
+      </div>
+      <p class="search-hint">※キーワード入力で全特集の中から対象コミックとAmazon直リンクを横断表示します</p>
       <div class="tag-bar" id="tagBar">
         <button data-cat="ALL" class="tag-btn active">すべて表示</button>
         <button data-cat="99円セール" class="tag-btn">🏷️ 99円・大幅割引</button>
@@ -350,13 +447,13 @@
 
     <div class="sec-head">
       <div>
-        <span class="sec-sub">DAILY CURATED FAIR</span>
-        <h1 class="sec-title">本日のKindleセール特集棚</h1>
+        <span id="secSub" class="sec-sub">DAILY CURATED FAIR</span>
+        <h1 id="secTitle" class="sec-title">本日のKindleセール特集棚</h1>
       </div>
       <span id="countLabel" class="count-pill"></span>
     </div>
 
-    <div id="articleList" class="article-grid">
+    <div id="mainContent">
       <div class="empty-box">☕ 本棚を準備しています...</div>
     </div>
   </main>
@@ -370,26 +467,102 @@
   <script>
     let allArticles = [];
     let currentTag = "ALL";
+    const TAG_ID = "skusagi8655-22";
 
     function render() {
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const filtered = allArticles.filter(a => {
-        const matchTag = currentTag === "ALL" || a.tag === currentTag;
-        const hay = (a.title + " " + a.lead + " " + (a.titles || []).join(" ")).toLowerCase();
-        const matchQ = !q || hay.includes(q);
-        return matchTag && matchQ;
-      });
+      const inputEl = document.getElementById("searchInput");
+      const clearEl = document.getElementById("clearBtn");
+      const q = inputEl.value.trim().toLowerCase();
+      clearEl.style.display = q ? "block" : "none";
 
-      document.getElementById("countLabel").textContent = `全 ${filtered.length} 特集`;
-      const box = document.getElementById("articleList");
+      const container = document.getElementById("mainContent");
 
-      if (!filtered.length) {
-        box.innerHTML = `<div class="empty-box">該当する特集が見つかりませんでした。別のキーワードやタグをお試しください。</div>`;
+      // キーワード入力時：全アーカイブ内の「本そのもの」を横断検索してダイレクト表示
+      if (q) {
+        document.getElementById("secSub").textContent = "DIRECT BOOK SEARCH";
+        document.getElementById("secTitle").textContent = `「${inputEl.value.trim()}」の検索結果`;
+
+        const seen = new Set();
+        const hitBooks = [];
+
+        allArticles.forEach(art => {
+          if (currentTag !== "ALL" && art.tag !== currentTag) return;
+
+          // 新形式（books配列あり）
+          if (Array.isArray(art.books) && art.books.length) {
+            art.books.forEach(b => {
+              const hay = `${b.t} ${b.a} ${b.d} ${b.c} ${art.tag}`.toLowerCase();
+              if (hay.includes(q) && !seen.has(b.t)) {
+                seen.add(b.t);
+                hitBooks.push({ ...b, artTitle: art.title, artPath: art.path, artDate: art.date });
+              }
+            });
+          } else if (Array.isArray(art.titles)) {
+            // 過去記事（titles配列のみ）からのフォールバック対応
+            art.titles.forEach(t => {
+              const hay = `${t} ${art.title} ${art.tag}`.toLowerCase();
+              if (hay.includes(q) && !seen.has(t)) {
+                seen.add(t);
+                const fallbackUrl = `[https://www.amazon.co.jp/s?k=$](https://www.amazon.co.jp/s?k=$){encodeURIComponent(t + " 1巻 Kindle")}&i=digital-text&tag=${TAG_ID}`;
+                hitBooks.push({
+                  t,
+                  a: "",
+                  d: `${art.tag} 対象ピックアップ作品`,
+                  b: art.tag,
+                  c: "",
+                  u: fallbackUrl,
+                  artTitle: art.title,
+                  artPath: art.path,
+                  artDate: art.date
+                });
+              }
+            });
+          }
+        });
+
+        document.getElementById("countLabel").textContent = `${hitBooks.length} 作品ヒット`;
+
+        if (!hitBooks.length) {
+          container.innerHTML = `<div class="empty-box">「${inputEl.value.trim()}」に一致する作品は見つかりませんでした。別の作品名や著者名をお試しください。</div>`;
+          return;
+        }
+
+        container.innerHTML = `<div class="book-grid">` + hitBooks.map(b => {
+          const isDirect = (b.u || "").includes("/dp/");
+          const btnText = isDirect ? "Kindle商品ページへ ↗" : "Amazonでチェック ↗";
+          return `
+          <div class="book-hit">
+            <div class="bh-top">
+              <span class="bh-badge">${b.b || "セール"}</span>
+              ${b.a ? `<span class="bh-author">${b.a}</span>` : ""}
+              <span class="bh-date">${b.artDate} 掲載</span>
+            </div>
+            <h2 class="bh-title">${b.t}</h2>
+            <p class="bh-deal">${b.d}</p>
+            ${b.c ? `<p class="bh-comment">${b.c}</p>` : ""}
+            <div class="bh-foot">
+              <a href="${b.artPath}" class="bh-art-link">📄 掲載特集ページを見る</a>
+              <a href="${b.u}" target="_blank" rel="noopener noreferrer" class="bh-amz-btn">${btnText}</a>
+            </div>
+          </div>`;
+        }).join("") + `</div>`;
         return;
       }
 
-      box.innerHTML = filtered.map((a, idx) => {
-        const sampleTitles = (a.titles || []).slice(0, 3).map(t => `<span class="sample-chip">『${t}』</span>`).join("");
+      // 通常時：本日のKindleセール特集棚（アーカイブ一覧）
+      document.getElementById("secSub").textContent = "DAILY CURATED FAIR";
+      document.getElementById("secTitle").textContent = "本日のKindleセール特集棚";
+
+      const filtered = allArticles.filter(a => currentTag === "ALL" || a.tag === currentTag);
+      document.getElementById("countLabel").textContent = `全 ${filtered.length} 特集`;
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty-box">該当する特集が見つかりませんでした。</div>`;
+        return;
+      }
+
+      container.innerHTML = `<div class="article-grid">` + filtered.map((a, idx) => {
+        const sampleTitles = (a.titles || []).slice(0, 4).map(t => `<span class="sample-chip">『${t}』</span>`).join("");
         return `
         <a href="${a.path}" class="article-card">
           <div>
@@ -407,7 +580,7 @@
             <span class="card-link">特集を読む →</span>
           </div>
         </a>`;
-      }).join("");
+      }).join("") + `</div>`;
     }
 
     document.querySelectorAll(".tag-btn").forEach(btn => {
@@ -420,6 +593,10 @@
     });
 
     document.getElementById("searchInput").addEventListener("input", render);
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      document.getElementById("searchInput").value = "";
+      render();
+    });
 
     fetch("articles.json?t=" + Date.now())
       .then(r => r.json())
@@ -431,7 +608,7 @@
         render();
       })
       .catch(() => {
-        document.getElementById("articleList").innerHTML = `<div class="empty-box">GitHub Actionsを実行すると最初の特集記事が自動生成されます！</div>`;
+        document.getElementById("mainContent").innerHTML = `<div class="empty-box">GitHub Actionsを実行すると最初の特集記事が自動生成されます！</div>`;
       });
   </script>
 </body>
