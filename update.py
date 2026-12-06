@@ -1,4 +1,5 @@
-import os, json, re, random
+import os, json, re, random, time
+import urllib.request
 from datetime import datetime, timezone, timedelta
 from email.utils import format_datetime
 from urllib.parse import quote
@@ -9,6 +10,18 @@ API_KEY = os.environ.get("GEMINI_API_KEY")
 TAG = os.environ.get("AMAZON_TRACKING_ID", "skusagi8655-22") or "skusagi8655-22"
 BASE_URL = "https://book-kura.github.io/book-kura"
 client = genai.Client(api_key=API_KEY)
+
+def isbn13_to_10(isbn13):
+  s = re.sub(r"[^0-9]", "", str(isbn13))
+  if len(s) == 10:
+    return s
+  if len(s) != 13 or not s.startswith("978"):
+    return ""
+  core = s[3:12]
+  total = sum((10 - i) * int(d) for i, d in enumerate(core))
+  rem = 11 - (total % 11)
+  check = "0" if rem == 11 else ("X" if rem == 10 else str(rem))
+  return core + check
 
 def make_cover_svg(title, author, section):
   palette = {
@@ -35,6 +48,72 @@ def make_cover_svg(title, author, section):
     f'</svg>'
   )
   return "data:image/svg+xml;utf8," + quote(svg)
+
+def fetch_openbd_cover(isbn):
+  try:
+    url = f"https://api.openbd.jp/v1/get?isbn={isbn}"
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=4) as resp:
+      arr = json.loads(resp.read().decode("utf-8"))
+      if arr and arr[0]:
+        cover = arr[0].get("summary", {}).get("cover", "")
+        if cover and cover.startswith("http"):
+          return cover.replace("http://", "https://")
+  except Exception:
+    pass
+  return ""
+
+def lookup_book_meta(title, author, section):
+  """実在するISBN-10（Amazon商品直リンク用）と表紙画像URLを同時取得"""
+  found_isbn10 = ""
+  found_cover = ""
+  isbns_raw = []
+
+  for raw_q in [f"{title} 1", title]:
+    try:
+      q = quote(raw_q)
+      url = f"https://www.googleapis.com/books/v1/volumes?q={q}&maxResults=5"
+      req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+      with urllib.request.urlopen(req, timeout=5) as resp:
+        res_data = json.loads(resp.read().decode("utf-8"))
+        for item in res_data.get("items", []):
+          vol = item.get("volumeInfo", {})
+          vol_title = vol.get("title", "")
+          # タイトルが部分一致する書籍を優先
+          if title[:4] not in vol_title and vol_title[:4] not in title:
+            continue
+          for ident in vol.get("industryIdentifiers", []):
+            val = ident.get("identifier", "")
+            if len(val) in (10, 13):
+              isbns_raw.append(val)
+              if not found_isbn10:
+                c10 = isbn13_to_10(val)
+                if c10:
+                  found_isbn10 = c10
+          if not found_cover:
+            links = vol.get("imageLinks", {})
+            thumb = links.get("thumbnail") or links.get("smallThumbnail")
+            if thumb:
+              found_cover = thumb.replace("http://", "https://")
+          if found_isbn10 and found_cover:
+            break
+      time.sleep(0.12)
+      if found_isbn10 and found_cover:
+        break
+    except Exception:
+      pass
+
+  if not found_cover and isbns_raw:
+    for raw_isbn in isbns_raw[:2]:
+      ob = fetch_openbd_cover(raw_isbn)
+      if ob:
+        found_cover = ob
+        break
+
+  if not found_cover:
+    found_cover = make_cover_svg(title, author, section)
+
+  return found_isbn10, found_cover
 
 jst = timezone(timedelta(hours=9))
 now = datetime.now(jst)
@@ -90,11 +169,19 @@ items = data.get("items", [])
 if not items:
   raise ValueError("Empty")
 
+direct_count = 0
 for it in items:
-  raw_q = it.get("search_query") or f"{it['title']} 1巻 Kindle"
-  it["url"] = f"[https://www.amazon.co.jp/s?k=](https://www.amazon.co.jp/s?k=){quote(raw_q)}&i=digital-text&tag={TAG}"
-  it["image_url"] = make_cover_svg(it["title"], it.get("author", ""), it.get("section", "male"))
+  isbn10, img_url = lookup_book_meta(it["title"], it.get("author", ""), it.get("section", "male"))
+  if isbn10:
+    it["url"] = f"[https://www.amazon.co.jp/dp/](https://www.amazon.co.jp/dp/){isbn10}?tag={TAG}"
+    direct_count += 1
+  else:
+    raw_q = it.get("search_query") or f"{it['title']} 1巻 Kindle"
+    it["url"] = f"[https://www.amazon.co.jp/s?k=](https://www.amazon.co.jp/s?k=){quote(raw_q)}&i=digital-text&tag={TAG}"
+  it["image_url"] = img_url
   it["comment"] = re.sub(r"[（(]\d+文字[）)]", "", it.get("comment", "")).strip()
+
+print(f"Direct /dp/ links generated: {direct_count} / {len(items)}")
 
 male_items = [x for x in items if x.get("section") == "male"]
 female_items = [x for x in items if x.get("section") == "female"]
@@ -104,22 +191,26 @@ def render_cards(item_list):
   for it in item_list:
     safe_t = re.sub(r'["<>]', '', it['title'])
     safe_a = re.sub(r'["<>]', '', it.get('author', ''))
+    is_direct = "/dp/" in it["url"]
+    btn_label = "Amazon商品ページへ ↗" if is_direct else "Amazonでチェック ↗"
     cards.append(f"""
     <div class="book-card">
-      <img src="{it['image_url']}" data-title="{safe_t}" data-author="{safe_a}" alt="{safe_t}" class="book-cover js-cover" loading="lazy">
+      <a href="{it['url']}" target="_blank" rel="noopener noreferrer">
+        <img src="{it['image_url']}" data-title="{safe_t}" data-author="{safe_a}" alt="{safe_t}" class="book-cover js-cover" loading="lazy">
+      </a>
       <div class="book-body">
         <div>
           <div class="book-meta">
             <span class="book-badge">{it.get('badge','セール')}</span>
             <span class="book-author">{safe_a}</span>
           </div>
-          <h3 class="book-title">{safe_t}</h3>
+          <h3 class="book-title"><a href="{it['url']}" target="_blank" rel="noopener noreferrer">{safe_t}</a></h3>
           <p class="book-deal">{it.get('deal_text','')}</p>
           <p class="book-comment">{it.get('comment','')}</p>
         </div>
         <div class="book-foot">
           <span class="book-time">確認：{updated_stamp}</span>
-          <a href="{it['url']}" target="_blank" rel="noopener noreferrer" class="amz-btn">Amazonでチェック ↗</a>
+          <a href="{it['url']}" target="_blank" rel="noopener noreferrer" class="amz-btn">{btn_label}</a>
         </div>
       </div>
     </div>""")
@@ -493,10 +584,10 @@ article_html = f"""<!DOCTYPE html>
   </footer>
 
   <script>
-    // クライアント側（閲覧者のブラウザ）から書影を取得してSVGと差し替える
     document.addEventListener("DOMContentLoaded", async () => {{
       const imgs = Array.from(document.querySelectorAll("img.js-cover"));
       for (const img of imgs) {{
+        if (img.src && img.src.startsWith("http")) continue;
         const title = img.dataset.title || "";
         if (!title) continue;
         try {{
@@ -614,4 +705,4 @@ sitemap_xml = (
 with open("sitemap.xml", "w", encoding="utf-8") as f:
   f.write(sitemap_xml)
 
-print("Generated:", article_path, "Items:", len(items))
+print("Generated:", article_path, "Direct /dp/ links:", direct_count)
