@@ -25,13 +25,10 @@ jobs:
         run: |
           pip install google-genai
 
-      - name: Step 1 - Curate Books via Gemini & Post to X
+      - name: Step 1 - Curate Books via Gemini
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           AMAZON_TRACKING_ID: ${{ secrets.AMAZON_TRACKING_ID }}
-          X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
-          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
-          X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
         run: python update.py
 
       - name: Step 2 - Commit & Push Updated Data
