@@ -24,8 +24,9 @@ def make_svg(title, author, sec):
   svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="140" height="198" viewBox="0 0 140 198"><rect width="140" height="198" fill="{bg}"/><rect x="10" y="8" width="122" height="182" fill="none" stroke="{ac}" stroke-width="1.5" rx="3"/><text x="72" y="72" text-anchor="middle" font-family="serif" font-weight="bold" font-size="12" fill="{fg}">{ts}</text><text x="72" y="156" text-anchor="middle" font-family="sans-serif" font-size="9" fill="{fg}">{a}</text><text x="72" y="180" text-anchor="middle" font-family="serif" font-size="7" fill="{ac}" font-weight="bold">MANGA KURA</text></svg>'
   return "data:image/svg+xml;utf8," + quote(svg)
 
-def find_kindle_asin_and_cover(title, author, sec):
-  asin, cover = "", ""
+def fetch_real_amazon_deal(title, author, sec):
+  """Amazonの実際の検索/商品HTMLからASIN・書影・実価格・無料/還元情報を取得する"""
+  asin, cover, real_badge, real_deal = "", "", "", ""
   short_t = norm_title(title)
   cands = [title, short_t] if short_t and short_t != title else [title]
   headers = {
@@ -33,19 +34,57 @@ def find_kindle_asin_and_cover(title, author, sec):
     "Accept-Language": "ja-JP,ja;q=0.9"
   }
   for ct in cands:
-    if asin and cover: break
+    if asin and cover and real_deal:
+      break
     try:
       q = quote(f"{ct} 1巻 Kindle")
       req = urllib.request.Request(f"{AMZ}/s?k={q}&i=digital-text", headers=headers)
-      with urllib.request.urlopen(req, timeout=6) as resp:
+      with urllib.request.urlopen(req, timeout=7) as resp:
         html = resp.read().decode("utf-8", errors="ignore")
         if not asin:
           m = re.search(r'data-asin="(B0[A-Z0-9]{8})"', html)
-          if m: asin = m.group(1)
+          if m:
+            asin = m.group(1)
         if not cover:
           im = re.search(r'src="(' + P + r'm\.media-amazon\.com/images/I/[^"]+\.jpg)"', html)
-          if im: cover = im.group(1)
-      time.sleep(0.3)
+          if im:
+            cover = im.group(1)
+
+        # 最初の検索結果ブロックから実価格・無料・ポイント還元を抽出
+        block_m = re.search(r'data-asin="B0[A-Z0-9]{8}".*?</div>\s*</div>\s*</div>', html, re.S)
+        snip = block_m.group(0) if block_m else html[:25000]
+        plain = re.sub(r"<[^>]+>", " ", snip)
+        plain = re.sub(r"\s+", " ", plain)
+
+        # 0円 / 無料判定（Kindle Unlimited読み放題のみの0円と区別）
+        is_ku_only = "Kindle Unlimited" in plain and "購入" not in plain and "￥0" not in plain
+        if not is_ku_only and re.search(r"(￥0\b|¥0\b|0円|期間限定無料)", plain):
+          real_badge = "期間限定無料"
+          real_deal = "Amazon実売確認：1巻 0円（期間限定無料）"
+        else:
+          # 価格・割引・ポイント抽出
+          pm = re.search(r"[￥¥]\s*([0-9,]+)", plain)
+          pt_m = re.search(r"([0-9,]+)\s*ポイント\s*\((\d+)%\)", plain)
+          off_m = re.search(r"\((\d+)%OFF\)", plain)
+          parts = []
+          if pm:
+            parts.append(f"実売 {pm.group(1)}円")
+          if off_m:
+            parts.append(f"{off_m.group(1)}%OFF")
+          if pt_m:
+            parts.append(f"{pt_m.group(1)}pt還元({pt_m.group(2)}%)")
+
+          if parts:
+            real_deal = "Amazon実売確認：" + " / ".join(parts)
+            if pm and int(pm.group(1).replace(",", "")) <= 110:
+              real_badge = "99円セール"
+            elif pt_m and int(pt_m.group(2)) >= 40:
+              real_badge = f"{pt_m.group(2)}%還元"
+            elif off_m and int(off_m.group(1)) >= 30:
+              real_badge = f"{off_m.group(1)}%OFF"
+            else:
+              real_badge = "セール・還元"
+      time.sleep(0.4)
     except Exception:
       pass
 
@@ -60,19 +99,30 @@ def find_kindle_asin_and_cover(title, author, sec):
             if tb:
               cover = tb.replace("http://", P).replace("&edge=curl", "")
               break
-        if cover: break
+        if cover:
+          break
       except Exception:
         pass
 
-  return asin, (cover or make_svg(title, author, sec))
+  return asin, (cover or make_svg(title, author, sec)), real_badge, real_deal
 
 jst = timezone(timedelta(hours=9))
 now = datetime.now(jst)
 today_date = f"{now.year}年{now.month}月{now.day}日({['月','火','水','木','金','土','日'][now.weekday()]})"
 short_date, stamp, slug, iso = f"{now.month}/{now.day}", now.strftime("%m/%d %H:%M"), now.strftime("%Y%m%d-%H%M"), now.strftime("%Y-%m-%d")
 
-angles = ["【99円（最大87%OFF）コミック】人気レーベル特別セール特集（tag: 99円セール）","【実質半額・50%以上還元】ポイント大還元祭・対象コミック特集（tag: 50%還元）","【1〜3巻無料・期間限定】今すぐ無料で読み始められる話題作特集（tag: 無料コミック）","【全巻完結・イッキ読み】週末に一気読みしたい名作コミック特集（tag: 完結名作）"]
-themes = ["異世界ファンタジー・転生・スキル無双系と大人向けサスペンスを厚めに","社会派ドラマ・裏社会・お仕事プロフェッショナル漫画を厚めに","マンガ大賞・このマンガがすごい！上位の通好み話題作を中心に","全5〜15巻程度でサクッと完結する隠れた良作・ヒューマンドラマを多めに"]
+angles = [
+  "【99円・大幅割引コミック】人気レーベル特別セール特集（tag: 99円セール）",
+  "【高還元コミック】ポイント大還元祭・対象コミック特集（tag: 50%還元）",
+  "【1巻無料・期間限定】今すぐ無料で読み始められる話題作特集（tag: 無料コミック）",
+  "【全巻完結・イッキ読み】週末に一気読みしたい名作コミック特集（tag: 完結名作）"
+]
+themes = [
+  "異世界ファンタジー・転生・スキル無双系と大人向けサスペンスを厚めに",
+  "社会派ドラマ・裏社会・お仕事プロフェッショナル漫画を厚めに",
+  "マンガ大賞・このマンガがすごい！上位の通好み話題作を中心に",
+  "全5〜15巻程度でサクッと完結する隠れた良作・ヒューマンドラマを多めに"
+]
 
 articles = json.load(open("articles.json", encoding="utf-8")) if os.path.exists("articles.json") else []
 exc = "、".join(articles[0].get("titles", [])[:35]) if articles else "なし"
@@ -83,13 +133,22 @@ data = json.loads(res.text.strip().removeprefix("```json").removeprefix("```").r
 items = data.get("items", [])
 
 for it in items:
-  asin, img = find_kindle_asin_and_cover(it["title"], it.get("author", ""), it.get("section", "male"))
+  asin, img, r_badge, r_deal = fetch_real_amazon_deal(it["title"], it.get("author", ""), it.get("section", "male"))
   if asin:
     it["url"] = f"{AMZ}/dp/{asin}?tag={TAG}"
   else:
     q = quote(f"{norm_title(it['title'])} 1巻 Kindle")
     it["url"] = f"{AMZ}/s?k={q}&i=digital-text&tag={TAG}"
   it["image_url"] = img
+  # Amazon実ページから取得できた場合は、AIの推測ではなく実売データで上書きする
+  if r_badge:
+    it["badge"] = r_badge
+  if r_deal:
+    it["deal_text"] = r_deal
+  else:
+    # 実売取得不可時は断定的な「無料」表記を除去してリンク先確認を促す
+    it["badge"] = "価格要確認"
+    it["deal_text"] = re.sub(r"無料|0円", "セール対象（最新価格はAmazonで確認）", it.get("deal_text", ""))
   it["comment"] = re.sub(r"[（(]\d+文字[）)]", "", it.get("comment", "")).strip()
 
 def cards_html(lst):
@@ -145,6 +204,7 @@ articles.insert(0, {
   "pub_rfc": format_datetime(now),
   "count": len(items),
   "titles": [x["title"] for x in items],
+  "x_post": x_body,
   "books": light_books
 })
 json.dump(articles[:60], open("articles.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
