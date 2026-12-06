@@ -1,11 +1,13 @@
 import os, json, re, random
 from datetime import datetime, timezone, timedelta
+from email.utils import format_datetime
 from urllib.parse import quote
 from google import genai
 from google.genai import types
 
 API_KEY = os.environ.get("GEMINI_API_KEY")
 TAG = os.environ.get("AMAZON_TRACKING_ID", "skusagi8655-22")
+BASE_URL = "https://book-kura.github.io/book-kura"
 client = genai.Client(api_key=API_KEY)
 
 def make_cover_svg(title, author, section):
@@ -41,6 +43,7 @@ today_date = f"{now.year}年{now.month}月{now.day}日({weekdays[now.weekday()]}
 short_date = f"{now.month}/{now.day}"
 updated_stamp = now.strftime("%m/%d %H:%M")
 slug = now.strftime("%Y%m%d-%H%M")
+iso_date = now.strftime("%Y-%m-%d")
 
 angles = [
   "【99円（最大87%OFF）コミック】人気レーベル特別セール特集（tag: 99円セール）",
@@ -134,13 +137,23 @@ for rel in articles[:5]:
 
 os.makedirs("articles", exist_ok=True)
 article_path = f"articles/{slug}.html"
+full_article_url = f"{BASE_URL}/{article_path}"
+safe_title = re.sub(r'["<>]', '', data['article_title'])
+safe_lead = re.sub(r'["<>]', '', data.get('lead_text', ''))
 
 article_html = f"""<!DOCTYPE html>
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{data['article_title']} – マンガ蔵</title>
+  <title>{safe_title} – マンガ蔵</title>
+  <meta name="description" content="{safe_lead}">
+  <meta property="og:title" content="{safe_title}">
+  <meta property="og:description" content="{safe_lead}">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="{full_article_url}">
+  <meta property="og:image" content="{BASE_URL}/banner.jpg">
+  <meta name="twitter:card" content="summary_large_image">
   <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
   <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
   <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
@@ -184,7 +197,6 @@ article_html = f"""<!DOCTYPE html>
       {data.get('lead_text','')}
     </div>
 
-    <!-- 目次 -->
     <nav class="bg-[#F5EFE6] border border-[#DFD3C3] rounded-2xl p-4 mb-8">
       <p class="text-xs font-bold text-[#4A3222] mb-2">📑 本日の特集目次（タップで移動）</p>
       <ul class="space-y-2 text-sm font-bold text-[#5D4037]">
@@ -231,6 +243,18 @@ article_html = f"""<!DOCTYPE html>
 with open(article_path, "w", encoding="utf-8") as f:
   f.write(article_html)
 
+picks = [x["title"] for x in items[:4]]
+x_post_body = (
+  f"☕️【Kindleセール速報】{data['article_title']}\n\n"
+  f"本日のピックアップ注目作📚\n"
+  + "\n".join(f"・『{t}』" for t in picks) +
+  f"\nほか厳選{len(items)}作品を男女コミック別に整理しました！\n\n"
+  f"▼ 対象巻数・セール一覧はこちら\n{full_article_url}\n"
+  f"#Kindleセール #漫画好きと繋がりたい"
+)
+with open("x_post.txt", "w", encoding="utf-8") as f:
+  f.write(x_post_body)
+
 articles.insert(0, {
   "slug": slug,
   "path": article_path,
@@ -238,11 +262,57 @@ articles.insert(0, {
   "lead": data.get("lead_text", ""),
   "tag": data.get("tag", "Kindleセール"),
   "date": today_date,
+  "iso_date": iso_date,
+  "pub_rfc": format_datetime(now),
   "count": len(items),
-  "titles": [x["title"] for x in items]
+  "titles": [x["title"] for x in items],
+  "x_post": x_post_body
 })
 
 with open("articles.json", "w", encoding="utf-8") as f:
   json.dump(articles[:60], f, ensure_ascii=False, indent=2)
 
-print("Generated:", article_path, "Items:", len(items))
+rss_items = []
+for a in articles[:15]:
+  esc_t = re.sub(r"[&<>]", "", a["title"])
+  esc_d = re.sub(r"[&<>]", "", a["lead"])
+  link = f"{BASE_URL}/{a['path']}"
+  pub = a.get("pub_rfc", format_datetime(now))
+  rss_items.append(
+    f"  <item>\n"
+    f"    <title>{esc_t}</title>\n"
+    f"    <link>{link}</link>\n"
+    f"    <guid>{link}</guid>\n"
+    f"    <pubDate>{pub}</pubDate>\n"
+    f"    <description>{esc_d}</description>\n"
+    f"  </item>"
+  )
+
+rss_xml = (
+  f'<?xml version="1.0" encoding="UTF-8"?>\n'
+  f'<rss version="2.0">\n'
+  f'<channel>\n'
+  f'  <title>マンガ蔵 – Kindle名作・高還元セール速報</title>\n'
+  f'  <link>{BASE_URL}/</link>\n'
+  f'  <description>Kindleの99円・50%還元・無料コミックを毎日厳選して紹介するブックカフェ</description>\n'
+  + "\n".join(rss_items) +
+  f'\n</channel>\n</rss>'
+)
+with open("feed.xml", "w", encoding="utf-8") as f:
+  f.write(rss_xml)
+
+sm_urls = [f"  <url><loc>{BASE_URL}/</loc><lastmod>{iso_date}</lastmod></url>"]
+for a in articles[:60]:
+  d = a.get("iso_date", iso_date)
+  sm_urls.append(f"  <url><loc>{BASE_URL}/{a['path']}</loc><lastmod>{d}</lastmod></url>")
+
+sitemap_xml = (
+  '<?xml version="1.0" encoding="UTF-8"?>\n'
+  '<urlset xmlns="[http://www.sitemaps.org/schemas/sitemap/0.9](http://www.sitemaps.org/schemas/sitemap/0.9)">\n'
+  + "\n".join(sm_urls) +
+  '\n</urlset>'
+)
+with open("sitemap.xml", "w", encoding="utf-8") as f:
+  f.write(sitemap_xml)
+
+print("Generated:", article_path, "RSS & Sitemap updated. Items:", len(items))
