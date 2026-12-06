@@ -10,26 +10,26 @@ client = genai.Client(api_key=API_KEY)
 
 def make_cover_svg(title, author, section):
   palette = {
-    "male": ("#FEF3C7", "#92400E", "#D97706"),
-    "female": ("#FCE7F3", "#9D174D", "#DB2777"),
+    "male": ("#FBF3E4", "#4A3222", "#B45309"),
+    "female": ("#FDF2F4", "#6B2138", "#BE185D"),
   }
-  bg, fg, accent = palette.get(section, ("#F5F5F4", "#292524", "#78716C"))
+  bg, fg, accent = palette.get(section, ("#F5EFE6", "#3E2723", "#795548"))
   t = re.sub(r"[&<>\"']", "", title)
   a = re.sub(r"[&<>\"']", "", author)[:14]
   lines = [t[i:i+8] for i in range(0, min(len(t), 24), 8)]
   tspans = "".join(
-    f'<tspan x="70" dy="{19 if i else 0}">{ln}</tspan>'
+    f'<tspan x="72" dy="{19 if i else 0}">{ln}</tspan>'
     for i, ln in enumerate(lines)
   )
   svg = (
     f'<svg xmlns="http://www.w3.org/2000/svg" width="140" height="198" viewBox="0 0 140 198">'
     f'<rect width="140" height="198" fill="{bg}"/>'
-    f'<rect x="8" y="8" width="124" height="182" fill="none" stroke="{accent}" stroke-width="1.5" rx="3"/>'
-    f'<rect x="0" y="0" width="7" height="198" fill="{accent}" opacity="0.3"/>'
-    f'<text x="70" y="72" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="12" fill="{fg}">{tspans}</text>'
-    f'<line x1="35" y1="138" x2="105" y2="138" stroke="{accent}" stroke-width="1"/>'
-    f'<text x="70" y="156" text-anchor="middle" font-family="sans-serif" font-size="9" fill="{fg}" opacity="0.85">{a}</text>'
-    f'<text x="70" y="180" text-anchor="middle" font-family="sans-serif" font-size="7" fill="{accent}" font-weight="bold">MANGA KURA</text>'
+    f'<rect x="10" y="8" width="122" height="182" fill="none" stroke="{accent}" stroke-width="1.5" rx="3"/>'
+    f'<rect x="0" y="0" width="8" height="198" fill="{accent}" opacity="0.35"/>'
+    f'<text x="72" y="72" text-anchor="middle" font-family="serif" font-weight="bold" font-size="12" fill="{fg}">{tspans}</text>'
+    f'<line x1="38" y1="138" x2="106" y2="138" stroke="{accent}" stroke-width="1" opacity="0.6"/>'
+    f'<text x="72" y="156" text-anchor="middle" font-family="sans-serif" font-size="9" fill="{fg}" opacity="0.85">{a}</text>'
+    f'<text x="72" y="180" text-anchor="middle" font-family="serif" font-size="7" fill="{accent}" font-weight="bold">MANGA KURA</text>'
     f'</svg>'
   )
   return "data:image/svg+xml;utf8," + quote(svg)
@@ -99,21 +99,21 @@ def render_cards(item_list):
   cards = []
   for it in item_list:
     cards.append(f"""
-    <div class="bg-white border border-stone-200 rounded-xl p-3.5 flex gap-3.5 shadow-sm hover:shadow transition">
-      <img src="{it['image_url']}" alt="{it['title']}" class="w-20 h-28 object-cover rounded border border-stone-200 shrink-0">
+    <div class="bg-white border border-[#E6DCD0] rounded-2xl p-4 flex gap-3.5 shadow-sm hover:shadow-md hover:border-[#BCAAA4] transition">
+      <img src="{it['image_url']}" alt="{it['title']}" class="w-20 h-28 object-cover rounded-lg border border-[#E6DCD0] shadow-sm shrink-0">
       <div class="flex-1 min-w-0 flex flex-col justify-between">
         <div>
           <div class="flex items-center gap-1.5 mb-1">
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">{it.get('badge','セール')}</span>
-            <span class="text-[11px] text-stone-400 truncate">{it.get('author','')}</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#EFE6D8] text-[#4A3222]">{it.get('badge','セール')}</span>
+            <span class="text-[11px] text-[#8D6E63] truncate">{it.get('author','')}</span>
           </div>
-          <h3 class="font-bold text-stone-900 text-sm sm:text-base leading-snug mb-1">{it['title']}</h3>
-          <p class="text-sm font-extrabold text-rose-600 mb-1">{it.get('deal_text','')}</p>
-          <p class="text-xs text-stone-600 line-clamp-2">{it.get('comment','')}</p>
+          <h3 class="font-serif-jp font-extrabold text-[#3E2723] text-sm sm:text-base leading-snug mb-1">{it['title']}</h3>
+          <p class="text-sm font-black text-[#B71C1C] mb-1">{it.get('deal_text','')}</p>
+          <p class="text-xs text-[#6D4C41] line-clamp-2 leading-relaxed">{it.get('comment','')}</p>
         </div>
-        <div class="mt-2.5 flex items-center justify-between gap-2">
-          <span class="text-[11px] text-stone-400">更新時刻：{updated_stamp}</span>
-          <a href="{it['url']}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs px-4 py-2 rounded-lg shadow-sm transition">
+        <div class="mt-3 pt-2 border-t border-[#F5EFE6] flex items-center justify-between gap-2">
+          <span class="text-[11px] text-[#A1887F]">確認：{updated_stamp}</span>
+          <a href="{it['url']}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center bg-[#4A3222] hover:bg-[#3E2723] text-[#FAF6F0] font-bold text-xs px-4 py-2 rounded-full shadow-sm transition">
             Amazonでチェック ↗
           </a>
         </div>
@@ -124,12 +124,12 @@ def render_cards(item_list):
 related_html = ""
 for rel in articles[:5]:
   related_html += f"""
-  <a href="{rel['path'].replace('articles/', '')}" class="block bg-white border border-stone-200 rounded-lg p-3 hover:border-amber-400 transition">
+  <a href="{rel['path'].replace('articles/', '')}" class="block bg-white border border-[#E6DCD0] rounded-xl p-3.5 hover:border-[#8D6E63] transition">
     <div class="flex items-center gap-2 mb-1">
-      <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-stone-100 text-stone-700">{rel['tag']}</span>
-      <span class="text-xs text-stone-400">{rel['date']}</span>
+      <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#F5EFE6] text-[#5D4037]">{rel['tag']}</span>
+      <span class="text-xs text-[#8D6E63]">{rel['date']}</span>
     </div>
-    <p class="text-sm font-bold text-stone-800 line-clamp-2">{rel['title']}</p>
+    <p class="font-serif-jp text-sm font-bold text-[#3E2723] line-clamp-2">{rel['title']}</p>
   </a>"""
 
 os.makedirs("articles", exist_ok=True)
@@ -142,42 +142,59 @@ article_html = f"""<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{data['article_title']} – マンガ蔵</title>
   <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
+  <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
+  <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
+  <link href="[https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap](https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap)" rel="stylesheet">
+  <style>
+    body {{
+      font-family: 'Zen Kaku Gothic New', sans-serif;
+      background-color: #FAF6F0;
+      color: #3E2723;
+    }}
+    .font-serif-jp {{
+      font-family: 'Shippori Mincho', serif;
+    }}
+  </style>
 </head>
-<body class="bg-[#FAF8F5] text-stone-800 font-sans antialiased">
-  <header class="bg-white border-b border-stone-200 sticky top-0 z-30">
+<body class="antialiased">
+  <header class="bg-[#FAF6F0]/90 backdrop-blur-md border-b border-[#E6DCD0] sticky top-0 z-30">
     <div class="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between">
-      <a href="../index.html" class="flex items-center gap-2 font-black text-lg text-amber-900">
-        <span>📚 マンガ蔵</span>
-        <span class="text-xs font-normal text-stone-500 hidden sm:inline">Kindleセール攻略まとめ</span>
+      <a href="../index.html" class="flex items-center gap-2">
+        <span class="w-7 h-7 rounded-full bg-[#4A3222] text-[#FAF6F0] flex items-center justify-center text-xs">☕</span>
+        <span class="font-serif-jp font-extrabold text-lg text-[#3E2723]">マンガ蔵</span>
       </a>
-      <a href="../index.html" class="text-xs font-bold text-amber-800 bg-amber-100 px-3 py-1.5 rounded-full hover:bg-amber-200">← 特集一覧へ</a>
+      <a href="../index.html" class="text-xs font-bold text-[#4A3222] bg-[#EFE6D8] px-3.5 py-1.5 rounded-full hover:bg-[#E6DCD0] transition">← 特集一覧へ</a>
     </div>
   </header>
 
   <main class="max-w-3xl mx-auto px-4 py-6">
-    <div class="flex items-center gap-2 text-xs text-stone-500 mb-2">
-      <span class="bg-amber-600 text-white font-bold px-2 py-0.5 rounded">{data.get('tag','Kindleセール')}</span>
-      <span>最終更新日：{today_date}</span>
+    <div class="mb-5 rounded-xl overflow-hidden border border-[#E6DCD0] shadow-sm">
+      <a href="../index.html"><img src="../banner.jpg" alt="マンガ蔵バナー" class="w-full h-24 sm:h-32 object-cover"></a>
     </div>
 
-    <h1 class="text-xl sm:text-2xl font-black text-stone-900 leading-snug mb-3">{data['article_title']}</h1>
-    <p class="text-xs text-stone-400 mb-4">PR：本ページはAmazonアソシエイト・プログラムによる収益を得ています。</p>
+    <div class="flex items-center gap-2 text-xs text-[#795548] mb-2">
+      <span class="bg-[#4A3222] text-[#FAF6F0] font-bold px-2.5 py-0.5 rounded-full">{data.get('tag','Kindleセール')}</span>
+      <span>最終更新：{today_date}</span>
+    </div>
 
-    <div class="bg-white border border-stone-200 rounded-xl p-4 mb-6 text-sm leading-relaxed text-stone-700">
+    <h1 class="font-serif-jp text-xl sm:text-2xl font-extrabold text-[#3E2723] leading-snug mb-2">{data['article_title']}</h1>
+    <p class="text-[11px] text-[#8D6E63] mb-4">PR：本ページはAmazonアソシエイト・プログラムによる収益を得ています。</p>
+
+    <div class="bg-white border border-[#E6DCD0] rounded-2xl p-4 mb-6 text-sm leading-relaxed text-[#5D4037] shadow-sm">
       {data.get('lead_text','')}
     </div>
 
-    <!-- 目次（きんとく風アンカーナビ） -->
-    <nav class="bg-amber-50/80 border border-amber-200 rounded-xl p-4 mb-8">
-      <p class="text-xs font-bold text-amber-900 mb-2">📑 この記事の目次（タップで移動）</p>
-      <ul class="space-y-2 text-sm font-bold text-amber-800">
-        <li><a href="#sec-male" class="hover:underline">1. 男性コミック『{data.get('male_summary','人気作品')}』など（{len(male_items)}作品）</a></li>
-        <li><a href="#sec-female" class="hover:underline">2. 女性コミック『{data.get('female_summary','人気作品')}』など（{len(female_items)}作品）</a></li>
+    <!-- 目次 -->
+    <nav class="bg-[#F5EFE6] border border-[#DFD3C3] rounded-2xl p-4 mb-8">
+      <p class="text-xs font-bold text-[#4A3222] mb-2">📑 本日の特集目次（タップで移動）</p>
+      <ul class="space-y-2 text-sm font-bold text-[#5D4037]">
+        <li><a href="#sec-male" class="hover:text-[#3E2723] hover:underline">1. 男性コミック『{data.get('male_summary','人気作品')}』など（{len(male_items)}作品）</a></li>
+        <li><a href="#sec-female" class="hover:text-[#3E2723] hover:underline">2. 女性コミック『{data.get('female_summary','人気作品')}』など（{len(female_items)}作品）</a></li>
       </ul>
     </nav>
 
     <section id="sec-male" class="mb-10 scroll-mt-16">
-      <h2 class="text-lg font-black text-stone-900 border-l-4 border-amber-500 pl-3 py-1 mb-4 bg-white rounded-r-lg shadow-sm">
+      <h2 class="font-serif-jp text-lg font-extrabold text-[#3E2723] border-l-4 border-[#B45309] pl-3 py-1.5 mb-4 bg-white rounded-r-xl shadow-sm">
         男性コミック『{data.get('male_summary','')}』など
       </h2>
       <div class="space-y-3">
@@ -186,7 +203,7 @@ article_html = f"""<!DOCTYPE html>
     </section>
 
     <section id="sec-female" class="mb-10 scroll-mt-16">
-      <h2 class="text-lg font-black text-stone-900 border-l-4 border-pink-500 pl-3 py-1 mb-4 bg-white rounded-r-lg shadow-sm">
+      <h2 class="font-serif-jp text-lg font-extrabold text-[#3E2723] border-l-4 border-[#BE185D] pl-3 py-1.5 mb-4 bg-white rounded-r-xl shadow-sm">
         女性コミック『{data.get('female_summary','')}』など
       </h2>
       <div class="space-y-3">
@@ -194,18 +211,18 @@ article_html = f"""<!DOCTYPE html>
       </div>
     </section>
 
-    <section class="mt-12 pt-6 border-t border-stone-200">
-      <h2 class="text-base font-black text-stone-900 mb-3">🔥 あわせて読みたい新着Kindleセール特集</h2>
+    <section class="mt-12 pt-6 border-t border-[#E6DCD0]">
+      <h2 class="font-serif-jp text-base font-extrabold text-[#3E2723] mb-3">☕ あわせて読みたい新着Kindleセール特集</h2>
       <div class="space-y-2.5">
-        {related_html if related_html else '<p class="text-xs text-stone-500">次回の更新で関連記事が追加されます。</p>'}
+        {related_html if related_html else '<p class="text-xs text-[#8D6E63]">次回の更新で関連記事が追加されます。</p>'}
       </div>
     </section>
   </main>
 
-  <footer class="bg-stone-900 text-stone-400 text-xs py-8 mt-12">
+  <footer class="bg-[#3E2723] text-[#D7CCC8] text-xs py-8 mt-12">
     <div class="max-w-3xl mx-auto px-4 text-center space-y-2">
-      <p class="font-bold text-stone-200">📚 マンガ蔵 – Kindle名作・高還元セール速報</p>
-      <p>※価格・ポイント還元率は予告なく変更される場合があります。最新の価格はAmazonの商品ページにてご確認ください。</p>
+      <p class="font-serif-jp font-bold text-[#FAF6F0]">☕ マンガ蔵 – Kindle名作・高還元セール速報</p>
+      <p class="text-[#A1887F]">※価格・ポイント還元率は予告なく変更される場合があります。最新の価格はAmazonの商品ページにてご確認ください。</p>
     </div>
   </footer>
 </body>
