@@ -77,7 +77,7 @@ prompt = (
 
 # Google検索グラウンディングを有効化して最新セール情報をリアルタイム取得
 res = client.models.generate_content(
-  model="gemini-2.5-flash",
+  model="gemini-3.5-flash-lite",
   contents=prompt,
   config=types.GenerateContentConfig(
     tools=[{"google_search": {}}],
