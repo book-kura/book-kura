@@ -1,4 +1,4 @@
-import os, json, re, random, time, urllib.request
+import os, json, re, random, time, base64, urllib.request
 from datetime import datetime, timezone, timedelta
 from email.utils import format_datetime
 from urllib.parse import quote
@@ -66,6 +66,35 @@ def find_kindle_asin_and_cover(title, author, sec):
 
   return asin, (cover or make_svg(title, author, sec))
 
+def post_to_x(text):
+  cid = os.environ.get("X_CLIENT_ID")
+  csec = os.environ.get("X_CLIENT_SECRET")
+  rt = json.load(open("x_token.json")).get("refresh_token") if os.path.exists("x_token.json") else os.environ.get("X_REFRESH_TOKEN")
+  if not all([cid, csec, rt]):
+    print("X OAuth 2.0 credentials not set. Skipping.")
+    return
+  try:
+    auth = base64.b64encode(f"{cid}:{csec}".encode()).decode()
+    body = f"grant_type=refresh_token&refresh_token={quote(rt)}".encode()
+    req = urllib.request.Request(
+      "https://api.x.com/2/oauth2/token",
+      data=body,
+      headers={"Authorization": f"Basic {auth}", "Content-Type": "application/x-www-form-urlencoded"}
+    )
+    with urllib.request.urlopen(req, timeout=10) as r:
+      tok = json.loads(r.read().decode())
+    json.dump({"refresh_token": tok["refresh_token"]}, open("x_token.json", "w"))
+
+    t_req = urllib.request.Request(
+      "https://api.x.com/2/tweets",
+      data=json.dumps({"text": text}).encode(),
+      headers={"Authorization": f"Bearer {tok['access_token']}", "Content-Type": "application/json"}
+    )
+    with urllib.request.urlopen(t_req, timeout=10) as tr:
+      print("Posted to X successfully:", tr.read().decode())
+  except Exception as e:
+    print("X post failed:", e)
+
 jst = timezone(timedelta(hours=9))
 now = datetime.now(jst)
 today_date = f"{now.year}年{now.month}月{now.day}日({['月','火','水','木','金','土','日'][now.weekday()]})"
@@ -114,7 +143,15 @@ st, sl = re.sub(r'["<>]', '', data['article_title']), re.sub(r'["<>]', '', data.
 html = open("template.html", encoding="utf-8").read().replace("{{TITLE}}", st).replace("{{LEAD}}", sl).replace("{{URL}}", full_url).replace("{{TAG}}", data.get("tag", "Kindleセール")).replace("{{DATE}}", today_date).replace("{{MALE_SUM}}", data.get("male_summary", "")).replace("{{FEMALE_SUM}}", data.get("female_summary", "")).replace("{{MALE_CNT}}", str(len(males))).replace("{{FEMALE_CNT}}", str(len(females))).replace("{{MALE_CARDS}}", cards_html(males)).replace("{{FEMALE_CARDS}}", cards_html(females)).replace("{{RELATED}}", rel_html)
 open(path, "w", encoding="utf-8").write(html)
 
-x_body = f"☕️【Kindleセール速報】{data['article_title']}\n\n" + "\n".join(f"・『{x['title']}』" for x in items[:4]) + f"\nほか厳選{len(items)}作品を掲載！\n\n▼ 一覧はこちら\n{full_url}\n#Kindleセール"
+picks = [f"・『{norm_title(x['title'])}』" for x in items[:3]]
+x_body = (
+  f"☕️【Kindleセール速報】\n"
+  f"{data['article_title']}\n\n"
+  + "\n".join(picks) +
+  f"\nほか厳選{len(items)}作品を掲載📚\n\n"
+  f"▼ 一覧はこちら\n{full_url}\n"
+  f"#Kindleセール #漫画好きと繋がりたい"
+)
 open("x_post.txt", "w", encoding="utf-8").write(x_body)
 
 light_books = [{
@@ -146,4 +183,6 @@ open("feed.xml", "w", encoding="utf-8").write(rss)
 
 sm = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="[http://www.sitemaps.org/schemas/sitemap/0.9](http://www.sitemaps.org/schemas/sitemap/0.9)">' + f'<url><loc>{BASE_URL}/</loc></url>' + "".join(f'<url><loc>{BASE_URL}/{a["path"]}</loc></url>' for a in articles[:60]) + '</urlset>'
 open("sitemap.xml", "w", encoding="utf-8").write(sm)
+
+post_to_x(x_body)
 print("Done:", path)
