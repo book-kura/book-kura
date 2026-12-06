@@ -7,7 +7,9 @@ from google.genai import types
 
 API_KEY = os.environ.get("GEMINI_API_KEY")
 TAG = os.environ.get("AMAZON_TRACKING_ID") or "skusagi8655-22"
-BASE_URL = "https://book-kura.github.io/book-kura"
+P = "https" + "://"
+BASE_URL = P + "book-kura.github.io/book-kura"
+AMZ = P + "www.amazon.co.jp"
 client = genai.Client(api_key=API_KEY)
 
 def make_svg(title, author, sec):
@@ -20,40 +22,33 @@ def make_svg(title, author, sec):
   return "data:image/svg+xml;utf8," + quote(svg)
 
 def find_kindle_asin_and_cover(title, author, sec):
-  """実在するKindle版のASIN(B0...)と書影を取得する"""
   asin, cover = "", ""
-  # 1. Amazon Kindle検索結果から実在するB0から始まるKindle版ASINを取得
+  headers = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
+    "Accept-Language": "ja-JP,ja;q=0.9"
+  }
   try:
     q = quote(f"{title} 1巻 Kindle")
-    amz_url = f"https://www.amazon.co.jp/s?k={q}&i=digital-text"
-    req = urllib.request.Request(amz_url, headers={
-      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-      "Accept-Language": "ja-JP,ja;q=0.9"
-    })
+    req = urllib.request.Request(f"{AMZ}/s?k={q}&i=digital-text", headers=headers)
     with urllib.request.urlopen(req, timeout=6) as resp:
       html = resp.read().decode("utf-8", errors="ignore")
-      # data-asin="B0XXXXXXXX" を抽出
       m = re.search(r'data-asin="(B0[A-Z0-9]{8})"', html)
-      if m:
-        asin = m.group(1)
-      # 書影URLも同時に抽出
-      img_m = re.search(r'src="(https://m\.media-amazon\.com/images/I/[^"]+\._AC_[^"]+\.jpg)"', html)
-      if img_m:
-        cover = img_m.group(1)
+      if m: asin = m.group(1)
+      im = re.search(r'src="(' + P + r'm\.media-amazon\.com/images/I/[^"]+\.jpg)"', html)
+      if im: cover = im.group(1)
     time.sleep(0.35)
   except Exception:
     pass
 
-  # 2. 書影が取れなかった場合はGoogle Books / OpenBDから補完
   if not cover:
     try:
-      u = f"https://www.googleapis.com/books/v1/volumes?q={quote(title)}&maxResults=3"
-      with urllib.request.urlopen(u, timeout=4) as resp:
+      gb = P + f"www.googleapis.com/books/v1/volumes?q={quote(title)}&maxResults=3"
+      with urllib.request.urlopen(gb, timeout=4) as resp:
         for it in json.loads(resp.read().decode()).get("items", []):
           lk = it.get("volumeInfo", {}).get("imageLinks", {})
           tb = lk.get("thumbnail") or lk.get("smallThumbnail")
           if tb:
-            cover = tb.replace("http://", "https://")
+            cover = tb.replace("http://", P)
             break
     except Exception:
       pass
@@ -76,19 +71,15 @@ res = client.models.generate_content(model="gemini-3.8-flash", contents=prompt, 
 data = json.loads(res.text.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip())
 items = data.get("items", [])
 
-direct_cnt = 0
 for it in items:
   asin, img = find_kindle_asin_and_cover(it["title"], it.get("author", ""), it.get("section", "male"))
   if asin:
-    it["url"] = f"[https://www.amazon.co.jp/dp/](https://www.amazon.co.jp/dp/){asin}?tag={TAG}"
-    direct_cnt += 1
+    it["url"] = f"{AMZ}/dp/{asin}?tag={TAG}"
   else:
     q = quote(f"{it['title']} 1巻 Kindle")
-    it["url"] = f"[https://www.amazon.co.jp/s?k=](https://www.amazon.co.jp/s?k=){q}&i=digital-text&tag={TAG}"
+    it["url"] = f"{AMZ}/s?k={q}&i=digital-text&tag={TAG}"
   it["image_url"] = img
   it["comment"] = re.sub(r"[（(]\d+文字[）)]", "", it.get("comment", "")).strip()
-
-print(f"Kindle direct /dp/B0... links: {direct_cnt} / {len(items)}")
 
 def cards_html(lst):
   out = []
