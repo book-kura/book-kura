@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{TITLE}} – マンガ蔵</title>
+  <meta name="description" content="{{LEAD}}">
+  <meta property="og:title" content="{{TITLE}}">
+  <meta property="og:description" content="{{LEAD}}">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="{{URL}}">
+  <meta property="og:image" content="https://book-kura.github.io/book-kura/banner.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    *,*::before,*::after{box-sizing:border-box}
+    body{margin:0;font-family:sans-serif;background:#FAF6F0;color:#3E2723;line-height:1.6}
+    a{color:inherit;text-decoration:none}
+    img{max-width:100%;display:block}
+    .hd{background:rgba(250,246,240,.95);border-bottom:1px solid #E6DCD0;position:sticky;top:0;z-index:30}
+    .hd-in{max-width:780px;margin:0 auto;padding:0 16px;height:54px;display:flex;align-items:center;justify-content:space-between}
+    .br{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px}
+    .ic{width:28px;height:28px;border-radius:50%;background:#4A3222;color:#FAF6F0;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+    .bk{font-size:12px;font-weight:700;color:#4A3222;background:#EFE6D8;padding:6px 14px;border-radius:999px}
+    .ct{max-width:780px;margin:0 auto;padding:20px 16px 48px}
+    .bn{border-radius:12px;overflow:hidden;border:1px solid #E6DCD0;margin-bottom:18px}
+    .bn img{width:100%;height:120px;object-fit:cover}
+    .mt{display:flex;align-items:center;gap:8px;font-size:12px;color:#795548;margin-bottom:8px}
+    .tg{background:#4A3222;color:#FAF6F0;font-weight:700;padding:2px 10px;border-radius:999px}
+    h1{margin:0 0 8px;font-size:21px;font-weight:800;line-height:1.4}
+    .pr{font-size:11px;color:#8D6E63;margin:0 0 14px}
+    .ld{background:#fff;border:1px solid #E6DCD0;border-radius:14px;padding:14px 16px;font-size:14px;color:#5D4037;margin-bottom:20px}
+    .toc{background:#F5EFE6;border:1px solid #DFD3C3;border-radius:14px;padding:14px 16px;margin-bottom:28px}
+    .toc p{margin:0 0 8px;font-size:12px;font-weight:700;color:#4A3222}
+    .toc ul{margin:0;padding-left:18px;font-size:13px;font-weight:700;color:#5D4037}
+    .toc li{margin-bottom:6px}
+    .sec{margin-bottom:36px}
+    h2{font-size:17px;font-weight:800;background:#fff;padding:8px 12px;border-radius:0 10px 10px 0;margin:0 0 14px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+    .m-h2{border-left:4px solid #B45309}
+    .f-h2{border-left:4px solid #BE185D}
+    .stk{display:flex;flex-direction:column;gap:12px}
+    .cd{background:#fff;border:1px solid #E6DCD0;border-radius:14px;padding:14px;display:flex;gap:14px;box-shadow:0 2px 6px rgba(62,39,35,.04)}
+    .cv{width:80px;height:112px;object-fit:cover;border-radius:8px;border:1px solid #E6DCD0;background:#FAF6F0;flex-shrink:0}
+    .bd{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between}
+    .bm{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+    .bg{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#EFE6D8;color:#4A3222}
+    .au{font-size:11px;color:#8D6E63;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    h3{margin:0 0 4px;font-size:15px;font-weight:800;line-height:1.35}
+    .dl{margin:0 0 4px;font-size:14px;font-weight:900;color:#B71C1C}
+    .cm{margin:0;font-size:12px;color:#6D4C41;line-height:1.5}
+    .ft{margin-top:10px;padding-top:8px;border-top:1px solid #F5EFE6;display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .tm{font-size:11px;color:#A1887F}
+    .bt{background:#4A3222;color:#FAF6F0;font-size:12px;font-weight:700;padding:7px 14px;border-radius:999px;white-space:nowrap}
+    .rel{margin-top:40px;padding-top:20px;border-top:1px solid #E6DCD0}
+    .rc{display:block;background:#fff;border:1px solid #E6DCD0;border-radius:12px;padding:12px;margin-bottom:10px}
+    footer{background:#3E2723;color:#D7CCC8;text-align:center;padding:28px 16px;font-size:12px;margin-top:40px}
+  </style>
+</head>
+<body>
+  <header class="hd"><div class="hd-in"><a href="../index.html" class="br"><span class="ic">☕</span><span>マンガ蔵</span></a><a href="../index.html" class="bk">← 特集一覧へ</a></div></header>
+  <main class="ct">
+    <div class="bn"><a href="../index.html"><img src="../banner.jpg" alt="マンガ蔵"></a></div>
+    <div class="mt"><span class="tg">{{TAG}}</span><span>最終更新：{{DATE}}</span></div>
+    <h1>{{TITLE}}</h1>
+    <p class="pr">PR：本ページはAmazonアソシエイト・プログラムによる収益を得ています。</p>
+    <div class="ld">{{LEAD}}</div>
+    <nav class="toc"><p>📑 本日の特集目次（タップで移動）</p><ul><li><a href="#sec-male">1. 男性コミック『{{MALE_SUM}}』など（{{MALE_CNT}}作品）</a></li><li><a href="#sec-female">2. 女性コミック『{{FEMALE_SUM}}』など（{{FEMALE_CNT}}作品）</a></li></ul></nav>
+    <section id="sec-male" class="sec"><h2 class="m-h2">男性コミック『{{MALE_SUM}}』など</h2><div class="stk">{{MALE_CARDS}}</div></section>
+    <section id="sec-female" class="sec"><h2 class="f-h2">女性コミック『{{FEMALE_SUM}}』など</h2><div class="stk">{{FEMALE_CARDS}}</div></section>
+    <section class="rel"><h2 style="padding:0;background:none;box-shadow:none;font-size:15px">☕ あわせて読みたい新着Kindleセール特集</h2>{{RELATED}}</section>
+  </main>
+  <footer><p style="font-weight:700;color:#FAF6F0;margin:0 0 6px">☕ マンガ蔵 – Kindle名作・高還元セール速報</p><p style="color:#A1887F;margin:0">※価格・ポイント還元率は予告なく変更される場合があります。</p></footer>
+  <script>
+    document.addEventListener("DOMContentLoaded",async()=>{for(const img of document.querySelectorAll("img.js-cover")){if(img.src.startsWith("http"))continue;const t=img.dataset.title;if(!t)continue;try{const r=await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(t+" コミック")}&maxResults=3`);if(r.ok){const j=await r.json();let u="",isbn="";for(const it of(j.items||[])){const v=it.volumeInfo||{},lk=v.imageLinks||{};if(lk.thumbnail||lk.smallThumbnail){u=(lk.thumbnail||lk.smallThumbnail).replace("http://","https://");break}const id=(v.industryIdentifiers||[]).find(x=>x.identifier&&(x.identifier.length===10||x.identifier.length===13));if(id&&!isbn)isbn=id.identifier}if(!u&&isbn){const o=await fetch(`https://api.openbd.jp/v1/get?isbn=${isbn}`);if(o.ok){const oj=await o.json();if(oj?.[0]?.summary?.cover)u=oj[0].summary.cover.replace("http://","https://")}}if(u)img.src=u}}catch(e){}await new Promise(r=>setTimeout(r,120))}});
+  </script>
+</body>
+</html>
