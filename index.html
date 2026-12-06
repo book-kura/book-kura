@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>マンガ蔵 - Kindle名作・高還元セール速報</title>
-<meta name="description" content="広告ベタ貼りなし。50%以上還元・99円セール・1〜3巻無料の名作コミックを毎日厳選してお届けします。">
+<title>マンガ蔵 - Kindle名作・高還元コミック特集</title>
+<meta name="description" content="広告ベタ貼りなし。完結名作・アニメ化話題作・50%還元対象・マンガ賞受賞作など、今読むべきKindle商業コミックを毎日20作品厳選してお届けします。">
 <style>
   :root {
     --bg: #FAF6F0;
@@ -226,11 +226,11 @@
   <section class="hero">
     <div class="hero-banner">
       <div class="hero-title">マンガ蔵</div>
-      <div class="hero-sub">Kindle名作・高還元セール速報</div>
-      <div class="hero-badge">毎朝 7:00 更新</div>
+      <div class="hero-sub">Kindle名作・高還元コミック特集</div>
+      <div class="hero-badge">毎日更新・20作品厳選</div>
     </div>
     <div class="hero-desc">
-      📚 広告ベタ貼りなし。50%以上還元・99円セール・1〜3巻無料の名作を毎日厳選してお届けします。
+      📚 広告ベタ貼りなし。完結名作・アニメ化話題作・50%還元対象・マンガ賞受賞作など、今一気読みすべき商業コミックを毎日厳選してお届けします。
       <div class="hero-updated" id="heroUpdated">最終更新：読み込み中...</div>
     </div>
   </section>
@@ -244,10 +244,13 @@
     <p class="search-hint">※キーワード入力で全特集の中から対象コミックとAmazon直リンクを横断表示します</p>
     <div class="chips" id="tagChips">
       <button type="button" class="chip active" data-tag="ALL">すべて表示</button>
-      <button type="button" class="chip" data-tag="99円">🏷️ 99円・大幅割引</button>
-      <button type="button" class="chip" data-tag="50%">✨ 50%以上ポイント還元</button>
-      <button type="button" class="chip" data-tag="無料">🆓 1〜3巻無料</button>
-      <button type="button" class="chip" data-tag="完結">📚 全巻完結イッキ読み</button>
+      <button type="button" class="chip" data-tag="完結">📚 完結名作</button>
+      <button type="button" class="chip" data-tag="アニメ">🎬 アニメ化話題作</button>
+      <button type="button" class="chip" data-tag="異世界">⚔️ 異世界・転生</button>
+      <button type="button" class="chip" data-tag="50%還元">✨ 50%還元対象</button>
+      <button type="button" class="chip" data-tag="サスペンス">🕵️ サスペンス・裏社会</button>
+      <button type="button" class="chip" data-tag="ラブコメ">💕 ラブコメ・恋愛</button>
+      <button type="button" class="chip" data-tag="マンガ賞">🏆 マンガ賞受賞作</button>
     </div>
   </section>
 
@@ -266,7 +269,7 @@
     <div class="sec-head">
       <div>
         <div class="sec-kicker">DAILY CURATED FAIR</div>
-        <h2 class="sec-title">本日のKindleセール特集棚</h2>
+        <h2 class="sec-title">本日のKindleコミック特集棚</h2>
       </div>
       <span class="sec-count" id="articleCount">全 0 特集</span>
     </div>
@@ -289,7 +292,7 @@
   const AMZ_BASE = PROTO + "www.amazon.co.jp/";
   const X_USER = "book___kura";
 
-  // コピー崩れ防止：JSで安全にURLをセット
+  // スマホコピー崩れ・404完全防止：JSから安全にXリンクを設定
   const followEl = document.getElementById("xFollowLink");
   if (followEl) {
     followEl.href = X_BASE + X_USER;
@@ -333,7 +336,7 @@
       for (const art of articles) {
         const books = art.books || [];
         for (const b of books) {
-          const hay = `${b.t} ${b.a} ${b.d} ${b.c}`.toLowerCase();
+          const hay = `${b.t} ${b.a} ${b.d} ${b.c} ${b.b}`.toLowerCase();
           if (hay.includes(q)) {
             const key = `${b.t}|${b.d}`;
             if (!seen.has(key)) {
@@ -348,7 +351,7 @@
               seen.add(t);
               matchedBooks.push({
                 t, a: "", d: art.tag, b: "掲載作品", c: "特集記事内で紹介中のタイトルです。",
-                u: AMZ_BASE + "s?k=" + encodeURIComponent(t + " Kindle") + "&i=digital-text&tag=skusagi8655-22",
+                u: AMZ_BASE + "s?k=" + encodeURIComponent(t + " 1巻 Kindle") + "&i=digital-text&tag=skusagi8655-22",
                 artTitle: art.title, artPath: art.path, artDate: art.date
               });
             }
@@ -364,7 +367,7 @@
         bookGrid.innerHTML = matchedBooks.map(b => `
           <div class="bk-card">
             <div class="bk-top">
-              <span class="bk-badge">${esc(b.b || "セール")}</span>
+              <span class="bk-badge">${esc(b.b || "注目作")}</span>
               ${b.a ? `<span class="bk-author">${esc(b.a)}</span>` : ""}
               <span class="bk-src">${esc(b.artDate)} 掲載</span>
             </div>
@@ -372,7 +375,7 @@
             ${b.d ? `<div class="bk-deal">${esc(b.d)}</div>` : ""}
             ${b.c ? `<div class="bk-comment">${esc(b.c)}</div>` : ""}
             <div class="bk-actions">
-              <a href="${esc(b.u)}" target="_blank" rel="noopener noreferrer" class="btn-amz">${b.u.includes('/dp/') ? 'Kindle商品ページへ ↗' : 'Amazonでチェック ↗'}</a>
+              <a href="${esc(b.u)}" target="_blank" rel="noopener noreferrer" class="btn-amz">Kindleでチェック ↗</a>
               <a href="${esc(b.artPath)}" class="btn-art">掲載特集を見る</a>
             </div>
           </div>
@@ -399,7 +402,7 @@
         <a href="${esc(a.path)}" class="art-card">
           <div class="art-meta">
             ${idx === 0 && activeTag === "ALL" && !q ? '<span class="badge-new">NEW</span>' : ''}
-            <span class="badge-tag">${esc(a.tag || "Kindleセール")}</span>
+            <span class="badge-tag">${esc(a.tag || "Kindle特集")}</span>
             <span class="art-date">${esc(a.date)}</span>
           </div>
           <h3 class="art-title">${esc(a.title)}</h3>
@@ -442,7 +445,7 @@
     const latest = articles[0];
     const articleUrl = new URL(latest.path, window.location.href).href;
     const text = latest.x_post || (
-      `☕️【Kindleセール速報】\n${latest.title}\n\n` +
+      `☕️【Kindleコミック特集】\n${latest.title}\n\n` +
       (latest.titles || []).slice(0, 3).map(t => `・『${t}』`).join("\n") +
       `\nほか厳選${latest.count || 0}作品を掲載📚\n\n▼ 一覧はこちら\n${articleUrl}\n#Kindleセール #漫画好きと繋がりたい`
     );
