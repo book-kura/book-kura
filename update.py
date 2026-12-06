@@ -12,6 +12,9 @@ BASE_URL = P + "book-kura.github.io/book-kura"
 AMZ = P + "www.amazon.co.jp"
 client = genai.Client(api_key=API_KEY)
 
+def norm_title(title):
+  return re.split(r"[〜～―：:（(]", str(title or ""))[0].strip()
+
 def make_svg(title, author, sec):
   bg, fg, ac = ("#FDF2F4", "#6B2138", "#BE185D") if sec == "female" else ("#FBF3E4", "#4A3222", "#B45309")
   t = re.sub(r"[&<>\"']", "", title)
@@ -23,35 +26,43 @@ def make_svg(title, author, sec):
 
 def find_kindle_asin_and_cover(title, author, sec):
   asin, cover = "", ""
+  short_t = norm_title(title)
+  cands = [title, short_t] if short_t and short_t != title else [title]
   headers = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
     "Accept-Language": "ja-JP,ja;q=0.9"
   }
-  try:
-    q = quote(f"{title} 1巻 Kindle")
-    req = urllib.request.Request(f"{AMZ}/s?k={q}&i=digital-text", headers=headers)
-    with urllib.request.urlopen(req, timeout=6) as resp:
-      html = resp.read().decode("utf-8", errors="ignore")
-      m = re.search(r'data-asin="(B0[A-Z0-9]{8})"', html)
-      if m: asin = m.group(1)
-      im = re.search(r'src="(' + P + r'm\.media-amazon\.com/images/I/[^"]+\.jpg)"', html)
-      if im: cover = im.group(1)
-    time.sleep(0.35)
-  except Exception:
-    pass
-
-  if not cover:
+  for ct in cands:
+    if asin and cover: break
     try:
-      gb = P + f"www.googleapis.com/books/v1/volumes?q={quote(title)}&maxResults=3"
-      with urllib.request.urlopen(gb, timeout=4) as resp:
-        for it in json.loads(resp.read().decode()).get("items", []):
-          lk = it.get("volumeInfo", {}).get("imageLinks", {})
-          tb = lk.get("thumbnail") or lk.get("smallThumbnail")
-          if tb:
-            cover = tb.replace("http://", P)
-            break
+      q = quote(f"{ct} 1巻 Kindle")
+      req = urllib.request.Request(f"{AMZ}/s?k={q}&i=digital-text", headers=headers)
+      with urllib.request.urlopen(req, timeout=6) as resp:
+        html = resp.read().decode("utf-8", errors="ignore")
+        if not asin:
+          m = re.search(r'data-asin="(B0[A-Z0-9]{8})"', html)
+          if m: asin = m.group(1)
+        if not cover:
+          im = re.search(r'src="(' + P + r'm\.media-amazon\.com/images/I/[^"]+\.jpg)"', html)
+          if im: cover = im.group(1)
+      time.sleep(0.3)
     except Exception:
       pass
+
+  if not cover:
+    for ct in cands:
+      try:
+        gb = P + f"www.googleapis.com/books/v1/volumes?q={quote(ct)}&maxResults=4"
+        with urllib.request.urlopen(gb, timeout=4) as resp:
+          for it in json.loads(resp.read().decode()).get("items", []):
+            lk = it.get("volumeInfo", {}).get("imageLinks", {})
+            tb = lk.get("thumbnail") or lk.get("smallThumbnail")
+            if tb:
+              cover = tb.replace("http://", P).replace("&edge=curl", "")
+              break
+        if cover: break
+      except Exception:
+        pass
 
   return asin, (cover or make_svg(title, author, sec))
 
@@ -76,7 +87,7 @@ for it in items:
   if asin:
     it["url"] = f"{AMZ}/dp/{asin}?tag={TAG}"
   else:
-    q = quote(f"{it['title']} 1巻 Kindle")
+    q = quote(f"{norm_title(it['title'])} 1巻 Kindle")
     it["url"] = f"{AMZ}/s?k={q}&i=digital-text&tag={TAG}"
   it["image_url"] = img
   it["comment"] = re.sub(r"[（(]\d+文字[）)]", "", it.get("comment", "")).strip()
