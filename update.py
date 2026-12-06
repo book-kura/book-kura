@@ -1,5 +1,4 @@
-import os, json, re, random, time
-import urllib.request
+import os, json, re, random
 from datetime import datetime, timezone, timedelta
 from email.utils import format_datetime
 from urllib.parse import quote
@@ -7,7 +6,7 @@ from google import genai
 from google.genai import types
 
 API_KEY = os.environ.get("GEMINI_API_KEY")
-TAG = os.environ.get("AMAZON_TRACKING_ID", "skusagi8655-22")
+TAG = os.environ.get("AMAZON_TRACKING_ID", "skusagi8655-22") or "skusagi8655-22"
 BASE_URL = "https://book-kura.github.io/book-kura"
 client = genai.Client(api_key=API_KEY)
 
@@ -36,51 +35,6 @@ def make_cover_svg(title, author, section):
     f'</svg>'
   )
   return "data:image/svg+xml;utf8," + quote(svg)
-
-def fetch_openbd_cover(isbn):
-  try:
-    url = f"https://api.openbd.jp/v1/get?isbn={isbn}"
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=4) as resp:
-      arr = json.loads(resp.read().decode("utf-8"))
-      if arr and arr[0]:
-        cover = arr[0].get("summary", {}).get("cover", "")
-        if cover and cover.startswith("http"):
-          return cover.replace("http://", "https://")
-  except Exception:
-    pass
-  return ""
-
-def get_book_cover(title, author, section):
-  queries = [f"{title} コミック", title]
-  isbns = []
-  for raw_q in queries:
-    try:
-      q = quote(raw_q)
-      url = f"https://www.googleapis.com/books/v1/volumes?q={q}&maxResults=5"
-      req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-      with urllib.request.urlopen(req, timeout=5) as resp:
-        res_data = json.loads(resp.read().decode("utf-8"))
-        for item in res_data.get("items", []):
-          vol = item.get("volumeInfo", {})
-          for ident in vol.get("industryIdentifiers", []):
-            val = ident.get("identifier", "")
-            if len(val) in (10, 13) and val not in isbns:
-              isbns.append(val)
-          links = vol.get("imageLinks", {})
-          thumb = links.get("thumbnail") or links.get("smallThumbnail")
-          if thumb:
-            time.sleep(0.15)
-            return thumb.replace("http://", "https://")
-    except Exception:
-      pass
-
-  for isbn in isbns[:2]:
-    cover = fetch_openbd_cover(isbn)
-    if cover:
-      return cover
-
-  return make_cover_svg(title, author, section)
 
 jst = timezone(timedelta(hours=9))
 now = datetime.now(jst)
@@ -136,16 +90,11 @@ items = data.get("items", [])
 if not items:
   raise ValueError("Empty")
 
-real_cover_count = 0
 for it in items:
-  q = quote(it.get("search_query", it["title"]))
-  it["url"] = "[https://www.amazon.co.jp/s?k=](https://www.amazon.co.jp/s?k=)" + q + "&i=digital-text&tag=" + TAG
-  img_url = get_book_cover(it["title"], it.get("author", ""), it.get("section", "male"))
-  if img_url.startswith("http"):
-    real_cover_count += 1
-  it["image_url"] = img_url
-
-print(f"Real covers fetched: {real_cover_count} / {len(items)}")
+  raw_q = it.get("search_query") or f"{it['title']} 1巻 Kindle"
+  it["url"] = f"[https://www.amazon.co.jp/s?k=](https://www.amazon.co.jp/s?k=){quote(raw_q)}&i=digital-text&tag={TAG}"
+  it["image_url"] = make_cover_svg(it["title"], it.get("author", ""), it.get("section", "male"))
+  it["comment"] = re.sub(r"[（(]\d+文字[）)]", "", it.get("comment", "")).strip()
 
 male_items = [x for x in items if x.get("section") == "male"]
 female_items = [x for x in items if x.get("section") == "female"]
@@ -153,16 +102,18 @@ female_items = [x for x in items if x.get("section") == "female"]
 def render_cards(item_list):
   cards = []
   for it in item_list:
+    safe_t = re.sub(r'["<>]', '', it['title'])
+    safe_a = re.sub(r'["<>]', '', it.get('author', ''))
     cards.append(f"""
     <div class="book-card">
-      <img src="{it['image_url']}" alt="{it['title']}" class="book-cover" loading="lazy">
+      <img src="{it['image_url']}" data-title="{safe_t}" data-author="{safe_a}" alt="{safe_t}" class="book-cover js-cover" loading="lazy">
       <div class="book-body">
         <div>
           <div class="book-meta">
             <span class="book-badge">{it.get('badge','セール')}</span>
-            <span class="book-author">{it.get('author','')}</span>
+            <span class="book-author">{safe_a}</span>
           </div>
-          <h3 class="book-title">{it['title']}</h3>
+          <h3 class="book-title">{safe_t}</h3>
           <p class="book-deal">{it.get('deal_text','')}</p>
           <p class="book-comment">{it.get('comment','')}</p>
         </div>
@@ -540,6 +491,51 @@ article_html = f"""<!DOCTYPE html>
     <p style="font-weight:bold;color:#FAF6F0;margin:0 0 6px;">☕ マンガ蔵 – Kindle名作・高還元セール速報</p>
     <p style="color:#A1887F;margin:0;">※価格・ポイント還元率は予告なく変更される場合があります。最新の価格はAmazonの商品ページにてご確認ください。</p>
   </footer>
+
+  <script>
+    // クライアント側（閲覧者のブラウザ）から書影を取得してSVGと差し替える
+    document.addEventListener("DOMContentLoaded", async () => {{
+      const imgs = Array.from(document.querySelectorAll("img.js-cover"));
+      for (const img of imgs) {{
+        const title = img.dataset.title || "";
+        if (!title) continue;
+        try {{
+          const q = encodeURIComponent(title + " コミック");
+          const res = await fetch(`[https://www.googleapis.com/books/v1/volumes?q=$](https://www.googleapis.com/books/v1/volumes?q=$){{q}}&maxResults=3`);
+          if (res.ok) {{
+            const json = await res.json();
+            const items = json.items || [];
+            let foundUrl = "";
+            let isbn = "";
+            for (const it of items) {{
+              const vol = it.volumeInfo || {{}};
+              const links = vol.imageLinks || {{}};
+              if (links.thumbnail || links.smallThumbnail) {{
+                foundUrl = (links.thumbnail || links.smallThumbnail).replace("http://", "https://");
+                break;
+              }}
+              const ids = vol.industryIdentifiers || [];
+              const hit = ids.find(x => x.identifier && (x.identifier.length === 10 || x.identifier.length === 13));
+              if (hit && !isbn) isbn = hit.identifier;
+            }}
+            if (!foundUrl && isbn) {{
+              const obRes = await fetch(`[https://api.openbd.jp/v1/get?isbn=$](https://api.openbd.jp/v1/get?isbn=$){{isbn}}`);
+              if (obRes.ok) {{
+                const obJson = await obRes.json();
+                if (obJson && obJson[0] && obJson[0].summary && obJson[0].summary.cover) {{
+                  foundUrl = obJson[0].summary.cover.replace("http://", "https://");
+                }}
+              }}
+            }}
+            if (foundUrl) {{
+              img.src = foundUrl;
+            }}
+          }}
+        }} catch (e) {{}}
+        await new Promise(r => setTimeout(r, 120));
+      }}
+    }});
+  </script>
 </body>
 </html>"""
 
@@ -618,4 +614,4 @@ sitemap_xml = (
 with open("sitemap.xml", "w", encoding="utf-8") as f:
   f.write(sitemap_xml)
 
-print("Generated:", article_path, "RSS & Sitemap updated. Items:", len(items))
+print("Generated:", article_path, "Items:", len(items))
