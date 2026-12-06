@@ -3,53 +3,125 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>マンガ蔵｜Kindle高還元・99円・無料セール毎日速報</title>
-  <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
+  <title>マンガ蔵｜Kindle名作・高還元セール毎日速報ブックカフェ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Zen Kaku Gothic New', sans-serif;
+      background-color: #FAF6F0;
+      color: #3E2723;
+    }
+    .font-serif-jp {
+      font-family: 'Shippori Mincho', serif;
+    }
+  </style>
 </head>
-<body class="bg-[#FAF8F5] text-stone-800 font-sans antialiased">
-  <header class="bg-white border-b border-stone-200 sticky top-0 z-30">
-    <div class="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between">
+<body class="antialiased selection:bg-amber-200 selection:text-amber-950">
+
+  <!-- トップナビゲーション -->
+  <header class="bg-[#FAF6F0]/90 backdrop-blur-md border-b border-[#E6DCD0] sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 h-14 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2.5 group">
+        <span class="w-8 h-8 rounded-full bg-[#4A3222] text-[#FAF6F0] flex items-center justify-center text-sm shadow-sm group-hover:scale-105 transition">☕</span>
+        <div>
+          <span class="font-serif-jp font-extrabold text-lg tracking-wide text-[#3E2723]">マンガ蔵</span>
+          <span class="hidden sm:inline-block text-[11px] text-[#795548] ml-2 font-medium">Kindle名作・高還元セール速報</span>
+        </div>
+      </a>
       <div class="flex items-center gap-2">
-        <span class="text-xl font-black text-amber-900">📚 マンガ蔵</span>
-        <span class="text-[11px] bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded">毎日自動更新</span>
+        <span class="hidden md:inline-flex items-center gap-1 text-[11px] font-bold text-[#5D4037] bg-[#EFE6D8] px-2.5 py-1 rounded-full">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span> 毎日自動更新
+        </span>
+        <a href="https://x.com/book___kura" target="_blank" rel="noopener noreferrer" class="text-xs font-bold bg-[#3E2723] text-[#FAF6F0] px-3.5 py-1.5 rounded-full hover:bg-[#5D4037] transition shadow-sm">
+          𝕏 速報をフォロー
+        </a>
       </div>
-      <a href="[https://x.com](https://x.com)" target="_blank" rel="noopener noreferrer" class="text-xs font-bold bg-stone-900 text-white px-3 py-1.5 rounded-full hover:bg-stone-700">Xで速報フォロー</a>
     </div>
   </header>
 
-  <main class="max-w-3xl mx-auto px-4 py-6">
-    <!-- 検索＆タグナビ（きんとく風メニュー） -->
-    <div class="bg-white border border-stone-200 rounded-2xl p-4 mb-6 shadow-sm">
-      <input id="searchInput" type="text" placeholder="作品名・セール名で記事を検索（例：99円、完結、異世界）" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-4 py-2.5 text-sm mb-3 focus:outline-none focus:border-amber-500">
-      <div class="flex flex-wrap gap-1.5" id="tagBar">
-        <button data-tag="ALL" class="tag-btn bg-amber-600 text-white text-xs font-bold px-3 py-1.5 rounded-full">すべて</button>
-        <button data-tag="99円セール" class="tag-btn bg-stone-100 text-stone-700 text-xs font-bold px-3 py-1.5 rounded-full hover:bg-amber-100">99円セール</button>
-        <button data-tag="50%還元" class="tag-btn bg-stone-100 text-stone-700 text-xs font-bold px-3 py-1.5 rounded-full hover:bg-amber-100">50%高還元</button>
-        <button data-tag="無料コミック" class="tag-btn bg-stone-100 text-stone-700 text-xs font-bold px-3 py-1.5 rounded-full hover:bg-amber-100">1〜3巻無料</button>
-        <button data-tag="完結名作" class="tag-btn bg-stone-100 text-stone-700 text-xs font-bold px-3 py-1.5 rounded-full hover:bg-amber-100">完結イッキ読み</button>
+  <main class="max-w-4xl mx-auto px-4 pt-5 pb-12">
+
+    <!-- ヒーローバナー（banner.jpg を主役に配置） -->
+    <section class="mb-7">
+      <div class="relative rounded-2xl overflow-hidden border-2 border-[#E6DCD0] shadow-md bg-[#F5EFE6]">
+        <img src="banner.jpg" alt="マンガ蔵 Kindle名作・高還元セール速報" class="w-full h-auto max-h-[260px] object-cover object-center">
+        <div class="bg-gradient-to-r from-[#3E2723] to-[#5D4037] text-[#FAF6F0] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <p class="font-medium">📚 広告ベタ貼りなし。50%以上還元・99円セール・1〜3巻無料の名作を毎日厳選してお届けします。</p>
+          <span id="lastUpdatedBadge" class="text-[11px] text-amber-200 font-bold shrink-0"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 検索＆フェア絞り込みバー（カフェメニュー風） -->
+    <section class="bg-white/90 border border-[#E6DCD0] rounded-2xl p-4 sm:p-5 mb-7 shadow-sm">
+      <div class="relative mb-3.5">
+        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8D6E63] text-sm">🔍</span>
+        <input id="searchInput" type="text" placeholder="作品名・著者・セール内容で検索（例：99円、50%還元、異世界、完結）"
+          class="w-full bg-[#FAF6F0] border border-[#DFD3C3] rounded-xl pl-10 pr-4 py-2.5 text-sm text-[#3E2723] placeholder-[#A1887F] focus:outline-none focus:border-[#8D6E63] focus:bg-white transition">
+      </div>
+
+      <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar" id="tagBar">
+        <button data-tag="ALL" class="tag-btn shrink-0 bg-[#4A3222] text-[#FAF6F0] text-xs font-bold px-3.5 py-1.5 rounded-full shadow-sm transition">
+          すべて表示
+        </button>
+        <button data-tag="99円セール" class="tag-btn shrink-0 bg-[#F5EFE6] text-[#5D4037] border border-[#E6DCD0] text-xs font-bold px-3.5 py-1.5 rounded-full hover:bg-[#EFE6D8] transition">
+          🏷️ 99円・大幅割引
+        </button>
+        <button data-tag="50%還元" class="tag-btn shrink-0 bg-[#F5EFE6] text-[#5D4037] border border-[#E6DCD0] text-xs font-bold px-3.5 py-1.5 rounded-full hover:bg-[#EFE6D8] transition">
+          ✨ 50%以上ポイント還元
+        </button>
+        <button data-tag="無料コミック" class="tag-btn shrink-0 bg-[#F5EFE6] text-[#5D4037] border border-[#E6DCD0] text-xs font-bold px-3.5 py-1.5 rounded-full hover:bg-[#EFE6D8] transition">
+          📖 1〜3巻無料
+        </button>
+        <button data-tag="完結名作" class="tag-btn shrink-0 bg-[#F5EFE6] text-[#5D4037] border border-[#E6DCD0] text-xs font-bold px-3.5 py-1.5 rounded-full hover:bg-[#EFE6D8] transition">
+          📚 完結イッキ読み
+        </button>
+      </div>
+    </section>
+
+    <!-- セクション見出し -->
+    <div class="flex items-end justify-between mb-4 px-1">
+      <div>
+        <span class="text-[11px] font-bold tracking-wider text-[#8D6E63] uppercase">DAILY CURATED FAIR</span>
+        <h1 class="font-serif-jp text-xl sm:text-2xl font-extrabold text-[#3E2723]">本日のKindleセール特集棚</h1>
+      </div>
+      <span id="countLabel" class="text-xs font-bold text-[#795548] bg-[#EFE6D8] px-3 py-1 rounded-full"></span>
+    </div>
+
+    <!-- 特集記事カードグリッド -->
+    <div id="articleList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="col-span-full bg-white border border-[#E6DCD0] rounded-2xl p-10 text-center text-sm text-[#795548]">
+        ☕ 本棚を準備しています...
       </div>
     </div>
 
-    <div class="flex items-center justify-between mb-3">
-      <h1 class="text-base sm:text-lg font-black text-stone-900">🔥 最新のKindleセール特集まとめ</h1>
-      <span id="countLabel" class="text-xs text-stone-500"></span>
-    </div>
-
-    <div id="articleList" class="space-y-3">
-      <p class="text-sm text-stone-500 py-8 text-center">特集記事を読み込み中...</p>
-    </div>
   </main>
 
-  <footer class="bg-stone-900 text-stone-400 text-xs py-8 mt-12">
-    <div class="max-w-3xl mx-auto px-4 text-center space-y-2">
-      <p class="font-bold text-stone-200">📚 マンガ蔵 – Kindle名作・高還元セール速報</p>
-      <p>Amazonのアソシエイトとして、当メディアは適格販売により収入を得ています。</p>
+  <footer class="bg-[#3E2723] text-[#D7CCC8] text-xs py-10 mt-8 border-t-4 border-[#8D6E63]">
+    <div class="max-w-4xl mx-auto px-4 text-center space-y-2.5">
+      <p class="font-serif-jp font-bold text-base text-[#FAF6F0]">☕ マンガ蔵 – Kindle名作・高還元セール速報</p>
+      <p class="text-[#BCAAA4] max-w-lg mx-auto leading-relaxed">
+        Kindleの大型ポイント還元・99円均一・無料キャンペーンから、大人の読書時間にぴったりの名作を毎日厳選して紹介しています。
+      </p>
+      <p class="text-[11px] text-[#A1887F] pt-2">
+        Amazonのアソシエイトとして、当メディアは適格販売により収入を得ています。
+      </p>
     </div>
   </footer>
 
   <script>
     let allArticles = [];
     let currentTag = "ALL";
+
+    const tagBadgeColors = {
+      "99円セール": "bg-rose-100 text-rose-800 border-rose-200",
+      "50%還元": "bg-amber-100 text-amber-900 border-amber-200",
+      "無料コミック": "bg-emerald-100 text-emerald-900 border-emerald-200",
+      "完結名作": "bg-indigo-100 text-indigo-900 border-indigo-200"
+    };
 
     function render() {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
@@ -60,35 +132,55 @@
         return matchTag && matchQ;
       });
 
-      document.getElementById("countLabel").textContent = `${filtered.length}件の特集`;
+      document.getElementById("countLabel").textContent = `全 ${filtered.length} 特集`;
       const box = document.getElementById("articleList");
+
       if (!filtered.length) {
-        box.innerHTML = `<div class="bg-white border border-stone-200 rounded-xl p-8 text-center text-sm text-stone-500">該当する特集記事がまだありません。</div>`;
+        box.innerHTML = `<div class="col-span-full bg-white border border-[#E6DCD0] rounded-2xl p-10 text-center text-sm text-[#795548]">該当する特集が見つかりませんでした。別のキーワードやタグをお試しください。</div>`;
         return;
       }
 
-      box.innerHTML = filtered.map((a, idx) => `
-        <a href="${a.path}" class="block bg-white border border-stone-200 rounded-xl p-4 shadow-sm hover:border-amber-400 hover:shadow transition">
-          <div class="flex items-center gap-2 mb-1.5">
-            ${idx === 0 ? '<span class="bg-rose-600 text-white text-[10px] font-black px-2 py-0.5 rounded">NEW</span>' : ''}
-            <span class="bg-amber-100 text-amber-800 text-[11px] font-bold px-2 py-0.5 rounded">${a.tag}</span>
-            <span class="text-xs text-stone-400">${a.date}</span>
-            <span class="text-xs text-stone-400 ml-auto">全${a.count}作品</span>
+      box.innerHTML = filtered.map((a, idx) => {
+        const badgeStyle = tagBadgeColors[a.tag] || "bg-[#EFE6D8] text-[#4A3222] border-[#DFD3C3]";
+        const sampleTitles = (a.titles || []).slice(0, 3).map(t => `<span class="inline-block bg-[#FAF6F0] border border-[#E6DCD0] text-[#5D4037] text-[11px] px-2 py-0.5 rounded">『${t}』</span>`).join(" ");
+
+        return `
+        <a href="${a.path}" class="group flex flex-col justify-between bg-white border border-[#E6DCD0] rounded-2xl p-5 shadow-sm hover:shadow-md hover:border-[#A1887F] hover:-translate-y-0.5 transition duration-200">
+          <div>
+            <div class="flex items-center gap-2 mb-2.5">
+              ${idx === 0 ? '<span class="bg-[#C62828] text-white text-[10px] font-black px-2 py-0.5 rounded-md tracking-wider">NEW</span>' : ''}
+              <span class="border ${badgeStyle} text-[11px] font-bold px-2.5 py-0.5 rounded-full">${a.tag}</span>
+              <span class="text-xs text-[#8D6E63] ml-auto">${a.date}</span>
+            </div>
+
+            <h2 class="font-serif-jp text-base sm:text-lg font-extrabold text-[#3E2723] leading-snug mb-2 group-hover:text-[#8D6E63] transition">
+              ${a.title}
+            </h2>
+
+            <p class="text-xs text-[#6D4C41] leading-relaxed line-clamp-2 mb-3">
+              ${a.lead}
+            </p>
+
+            <div class="flex flex-wrap gap-1 mb-4">
+              ${sampleTitles}
+            </div>
           </div>
-          <h2 class="text-base sm:text-lg font-black text-stone-900 leading-snug mb-1.5">${a.title}</h2>
-          <p class="text-xs text-stone-600 line-clamp-2 mb-2">${a.lead}</p>
-          <div class="text-[11px] text-amber-800 font-bold">▶ 特集ページで対象作品を見る</div>
-        </a>
-      `).join("");
+
+          <div class="pt-3 border-t border-[#F0E6D8] flex items-center justify-between text-xs">
+            <span class="font-bold text-[#795548]">📚 厳選 ${a.count} 作品収録</span>
+            <span class="font-bold text-[#4A3222] group-hover:translate-x-1 transition">特集を読む →</span>
+          </div>
+        </a>`;
+      }).join("");
     }
 
     document.querySelectorAll(".tag-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         currentTag = btn.dataset.tag;
         document.querySelectorAll(".tag-btn").forEach(b => {
-          b.className = "tag-btn bg-stone-100 text-stone-700 text-xs font-bold px-3 py-1.5 rounded-full hover:bg-amber-100";
+          b.className = "tag-btn shrink-0 bg-[#F5EFE6] text-[#5D4037] border border-[#E6DCD0] text-xs font-bold px-3.5 py-1.5 rounded-full hover:bg-[#EFE6D8] transition";
         });
-        btn.className = "tag-btn bg-amber-600 text-white text-xs font-bold px-3 py-1.5 rounded-full";
+        btn.className = "tag-btn shrink-0 bg-[#4A3222] text-[#FAF6F0] text-xs font-bold px-3.5 py-1.5 rounded-full shadow-sm transition";
         render();
       });
     });
@@ -97,9 +189,15 @@
 
     fetch("articles.json?t=" + Date.now())
       .then(r => r.json())
-      .then(data => { allArticles = data; render(); })
+      .then(data => {
+        allArticles = data;
+        if (data.length && data[0].date) {
+          document.getElementById("lastUpdatedBadge").textContent = `最終更新：${data[0].date}`;
+        }
+        render();
+      })
       .catch(() => {
-        document.getElementById("articleList").innerHTML = `<div class="bg-white border border-stone-200 rounded-xl p-8 text-center text-sm text-stone-500">GitHub Actionsを実行すると最初の特集記事が自動生成されます！</div>`;
+        document.getElementById("articleList").innerHTML = `<div class="col-span-full bg-white border border-[#E6DCD0] rounded-2xl p-10 text-center text-sm text-[#795548]">GitHub Actionsを実行すると最初の特集記事が自動生成されます！</div>`;
       });
   </script>
 </body>
