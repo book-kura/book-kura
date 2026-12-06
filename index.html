@@ -1,615 +1,474 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>マンガ蔵｜Kindle名作・高還元セール毎日速報ブックカフェ</title>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
-      background-color: #FAF6F0;
-      color: #3E2723;
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-    }
-    a { color: inherit; text-decoration: none; }
-    img { max-width: 100%; display: block; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>マンガ蔵 - Kindle名作・高還元セール速報</title>
+<meta name="description" content="広告ベタ貼りなし。50%以上還元・99円セール・1〜3巻無料の名作コミックを毎日厳選してお届けします。">
+<style>
+  :root {
+    --bg: #FAF6F0;
+    --surface: #FFFFFF;
+    --ink: #3E2723;
+    --sub: #6D4C41;
+    --muted: #8D6E63;
+    --accent: #B45309;
+    --accent-soft: #FEF3C7;
+    --border: #E6DDD3;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 0 16px; }
 
-    .site-header {
-      background: rgba(250, 246, 240, 0.95);
-      border-bottom: 1px solid #E6DCD0;
-      position: sticky;
-      top: 0;
-      z-index: 30;
-    }
-    .header-inner {
-      max-width: 860px;
-      margin: 0 auto;
-      padding: 0 16px;
-      height: 56px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 800;
-      font-size: 18px;
-      color: #3E2723;
-    }
-    .brand-icon {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: #4A3222;
-      color: #FAF6F0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 15px;
-    }
-    .brand-sub {
-      font-size: 11px;
-      color: #795548;
-      font-weight: normal;
-      margin-left: 6px;
-    }
-    @media (max-width: 600px) { .brand-sub { display: none; } }
+  /* Header */
+  .site-header {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(250, 246, 240, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  .header-inner {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 58px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: 0.02em; }
+  .brand-icon {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--ink); color: #FAF6F0;
+    display: grid; place-items: center; font-size: 15px;
+  }
+  .x-btn {
+    background: var(--ink); color: #FFF;
+    font-size: 12px; font-weight: 700;
+    padding: 7px 14px; border-radius: 999px;
+    transition: opacity .15s;
+  }
+  .x-btn:hover { opacity: 0.85; }
 
-    .x-btn {
-      background: #3E2723;
-      color: #FAF6F0;
-      font-size: 12px;
-      font-weight: bold;
-      padding: 7px 14px;
-      border-radius: 999px;
-      display: inline-block;
-    }
+  /* Hero */
+  .hero {
+    margin: 20px 0;
+    border-radius: 18px;
+    overflow: hidden;
+    background: #4A3222;
+    color: #FFF;
+    box-shadow: 0 8px 24px rgba(62, 39, 35, 0.08);
+  }
+  .hero-banner {
+    position: relative;
+    height: 180px;
+    background: linear-gradient(120deg, rgba(62,39,35,0.25), rgba(62,39,35,0.65)), url('banner.jpg') center/cover no-repeat;
+    display: flex; flex-direction: column; justify-content: center; align-items: flex-end;
+    padding: 20px 24px;
+    text-align: right;
+  }
+  .hero-title {
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+    font-size: 28px; font-weight: 800; color: #3E2723;
+    background: rgba(255,255,255,0.88);
+    padding: 4px 14px; border-radius: 8px;
+    margin-bottom: 6px;
+  }
+  .hero-sub {
+    font-size: 13px; font-weight: 700; color: #3E2723;
+    background: rgba(255,255,255,0.88);
+    padding: 3px 12px; border-radius: 6px;
+    margin-bottom: 8px;
+  }
+  .hero-badge {
+    font-size: 11px; font-weight: 700; color: #B45309;
+    background: #FFFBEB; border: 1px solid #F59E0B;
+    padding: 2px 10px; border-radius: 999px;
+  }
+  .hero-desc {
+    padding: 16px 20px;
+    background: #543828;
+    font-size: 13px; color: #F5EFEA;
+  }
+  .hero-updated {
+    margin-top: 8px; font-size: 12px; font-weight: 700; color: #FCD34D;
+  }
 
-    .container {
-      max-width: 860px;
-      margin: 0 auto;
-      padding: 20px 16px 48px;
-    }
+  /* Search & Filter Panel */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 10px rgba(62,39,35,0.03);
+  }
+  .search-box {
+    position: relative;
+    display: flex; align-items: center;
+  }
+  .search-input {
+    width: 100%;
+    padding: 12px 40px 12px 38px;
+    font-size: 15px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    background: #FCF9F5;
+    color: var(--ink);
+    outline: none;
+    transition: border-color .15s;
+  }
+  .search-input:focus { border-color: var(--accent); background: #FFF; }
+  .search-icon { position: absolute; left: 13px; font-size: 15px; color: var(--muted); pointer-events: none; }
+  .clear-btn {
+    position: absolute; right: 10px;
+    background: #E6DDD3; color: var(--ink); border: none;
+    width: 24px; height: 24px; border-radius: 50%;
+    font-size: 12px; cursor: pointer; display: none;
+  }
+  .search-hint { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+  .chips {
+    display: flex; gap: 8px; overflow-x: auto; padding-top: 12px;
+    scrollbar-width: none;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    white-space: nowrap;
+    padding: 7px 14px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 700;
+    border: 1px solid var(--border);
+    background: #FAF6F0; color: var(--sub);
+    cursor: pointer; transition: all .15s;
+  }
+  .chip.active {
+    background: var(--ink); color: #FFF; border-color: var(--ink);
+  }
 
-    .hero-card {
-      border-radius: 16px;
-      overflow: hidden;
-      border: 2px solid #E6DCD0;
-      background: #F5EFE6;
-      box-shadow: 0 4px 12px rgba(62, 39, 35, 0.08);
-      margin-bottom: 24px;
-    }
-    .hero-img {
-      width: 100%;
-      height: 200px;
-      object-fit: cover;
-      object-position: left center;
-    }
-    @media (max-width: 600px) { .hero-img { height: 140px; } }
-    .hero-caption {
-      background: linear-gradient(90deg, #3E2723, #5D4037);
-      color: #FAF6F0;
-      padding: 10px 16px;
-      font-size: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 6px;
-    }
-    .hero-updated {
-      color: #FDE68A;
-      font-weight: bold;
-      font-size: 11px;
-    }
+  /* Section Headings */
+  .sec-head {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .sec-kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: var(--muted); }
+  .sec-title { font-size: 20px; font-weight: 800; color: var(--ink); }
+  .sec-count {
+    font-size: 12px; font-weight: 700;
+    background: #EFE7DD; color: var(--sub);
+    padding: 4px 12px; border-radius: 999px;
+  }
 
-    .filter-box {
-      background: #FFFFFF;
-      border: 1px solid #E6DCD0;
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 24px;
-      box-shadow: 0 2px 6px rgba(62, 39, 35, 0.04);
-    }
-    .search-wrap {
-      position: relative;
-      margin-bottom: 12px;
-    }
-    .search-input {
-      width: 100%;
-      background: #FAF6F0;
-      border: 1px solid #DFD3C3;
-      border-radius: 12px;
-      padding: 11px 38px 11px 14px;
-      font-size: 14px;
-      color: #3E2723;
-      outline: none;
-    }
-    .search-input:focus {
-      border-color: #8D6E63;
-      background: #FFFFFF;
-    }
-    .clear-btn {
-      position: absolute;
-      right: 10px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: #DFD3C3;
-      color: #3E2723;
-      border: none;
-      border-radius: 50%;
-      width: 22px;
-      height: 22px;
-      font-size: 12px;
-      font-weight: bold;
-      cursor: pointer;
-      display: none;
-    }
-    .search-hint {
-      font-size: 11px;
-      color: #8D6E63;
-      margin: -6px 0 10px 2px;
-    }
-    .tag-bar {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-    }
-    .tag-btn {
-      flex-shrink: 0;
-      background: #F5EFE6;
-      color: #5D4037;
-      border: 1px solid #E6DCD0;
-      font-size: 12px;
-      font-weight: bold;
-      padding: 6px 14px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-    .tag-btn.active {
-      background: #4A3222;
-      color: #FAF6F0;
-      border-color: #4A3222;
-    }
+  /* Article Cards */
+  .article-list { display: grid; gap: 14px; margin-bottom: 36px; }
+  .art-card {
+    display: block;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .art-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(62,39,35,0.06); }
+  .art-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .badge-new { background: #DC2626; color: #FFF; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 4px; }
+  .badge-tag { background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px; }
+  .art-date { margin-left: auto; font-size: 12px; color: var(--muted); }
+  .art-title { font-size: 17px; font-weight: 800; line-height: 1.45; margin-bottom: 6px; }
+  .art-lead { font-size: 13px; color: var(--sub); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .art-foot { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border); display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--accent); }
 
-    .sec-head {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      margin-bottom: 16px;
-    }
-    .sec-sub {
-      font-size: 11px;
-      font-weight: bold;
-      color: #8D6E63;
-      letter-spacing: 0.08em;
-      display: block;
-    }
-    .sec-title {
-      margin: 2px 0 0;
-      font-size: 20px;
-      font-weight: 800;
-      color: #3E2723;
-    }
-    .count-pill {
-      font-size: 12px;
-      font-weight: bold;
-      color: #795548;
-      background: #EFE6D8;
-      padding: 4px 12px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
+  /* Direct Book Search Results */
+  .book-results { display: none; margin-bottom: 36px; }
+  .book-grid { display: grid; gap: 12px; }
+  .bk-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .bk-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .bk-badge { background: #FEF3C7; color: #B45309; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 6px; }
+  .bk-author { font-size: 12px; color: var(--muted); }
+  .bk-src { margin-left: auto; font-size: 11px; color: var(--muted); }
+  .bk-title { font-size: 16px; font-weight: 800; color: var(--ink); }
+  .bk-deal { font-size: 13px; font-weight: 700; color: #B91C1C; }
+  .bk-comment { font-size: 13px; color: var(--sub); }
+  .bk-actions { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+  .btn-amz {
+    background: #FF9900; color: #111; font-size: 12.5px; font-weight: 800;
+    padding: 8px 14px; border-radius: 8px; display: inline-flex; align-items: center; gap: 4px;
+  }
+  .btn-art {
+    background: #FAF6F0; border: 1px solid var(--border); color: var(--sub);
+    font-size: 12px; font-weight: 700; padding: 8px 12px; border-radius: 8px;
+  }
 
-    /* 特集記事カード */
-    .article-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 16px;
-    }
-    @media (max-width: 700px) {
-      .article-grid { grid-template-columns: 1fr; }
-    }
-    .article-card {
-      background: #FFFFFF;
-      border: 1px solid #E6DCD0;
-      border-radius: 16px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      box-shadow: 0 2px 8px rgba(62, 39, 35, 0.05);
-    }
-    .card-meta {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
-    }
-    .badge-new {
-      background: #C62828;
-      color: #FFFFFF;
-      font-size: 10px;
-      font-weight: 900;
-      padding: 2px 7px;
-      border-radius: 4px;
-    }
-    .badge-tag {
-      background: #EFE6D8;
-      color: #4A3222;
-      font-size: 11px;
-      font-weight: bold;
-      padding: 2px 10px;
-      border-radius: 999px;
-    }
-    .card-date {
-      font-size: 11px;
-      color: #8D6E63;
-      margin-left: auto;
-    }
-    .card-title {
-      margin: 0 0 8px;
-      font-size: 16px;
-      font-weight: 800;
-      line-height: 1.45;
-      color: #3E2723;
-    }
-    .card-lead {
-      margin: 0 0 12px;
-      font-size: 12px;
-      color: #6D4C41;
-      line-height: 1.6;
-    }
-    .sample-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      margin-bottom: 14px;
-    }
-    .sample-chip {
-      background: #FAF6F0;
-      border: 1px solid #E6DCD0;
-      color: #5D4037;
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 6px;
-    }
-    .card-foot {
-      border-top: 1px solid #F0E6D8;
-      padding-top: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      font-weight: bold;
-    }
-    .card-count { color: #795548; }
-    .card-link { color: #4A3222; }
+  .empty-box {
+    text-align: center; padding: 36px 16px;
+    background: var(--surface); border: 1px dashed var(--border);
+    border-radius: 16px; color: var(--muted); font-size: 14px;
+  }
 
-    /* 本ダイレクト検索結果カード */
-    .book-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .book-hit {
-      background: #FFFFFF;
-      border: 1px solid #E6DCD0;
-      border-radius: 14px;
-      padding: 15px;
-      box-shadow: 0 2px 6px rgba(62, 39, 35, 0.05);
-    }
-    .bh-top {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
-      flex-wrap: wrap;
-    }
-    .bh-badge {
-      background: #4A3222;
-      color: #FAF6F0;
-      font-size: 11px;
-      font-weight: bold;
-      padding: 2px 9px;
-      border-radius: 999px;
-    }
-    .bh-author {
-      font-size: 12px;
-      color: #795548;
-      font-weight: bold;
-    }
-    .bh-date {
-      font-size: 11px;
-      color: #A1887F;
-      margin-left: auto;
-    }
-    .bh-title {
-      margin: 0 0 4px;
-      font-size: 16px;
-      font-weight: 800;
-      color: #3E2723;
-    }
-    .bh-deal {
-      margin: 0 0 6px;
-      font-size: 14px;
-      font-weight: 900;
-      color: #B71C1C;
-    }
-    .bh-comment {
-      margin: 0 0 12px;
-      font-size: 12px;
-      color: #6D4C41;
-    }
-    .bh-foot {
-      border-top: 1px solid #F5EFE6;
-      padding-top: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .bh-art-link {
-      font-size: 11px;
-      color: #795548;
-      text-decoration: underline;
-    }
-    .bh-amz-btn {
-      background: #4A3222;
-      color: #FAF6F0;
-      font-size: 12px;
-      font-weight: bold;
-      padding: 8px 16px;
-      border-radius: 999px;
-      margin-left: auto;
-    }
-
-    .site-footer {
-      background: #3E2723;
-      color: #D7CCC8;
-      text-align: center;
-      padding: 32px 16px;
-      font-size: 12px;
-      border-top: 4px solid #8D6E63;
-    }
-    .footer-title {
-      font-size: 15px;
-      font-weight: bold;
-      color: #FAF6F0;
-      margin: 0 0 8px;
-    }
-    .footer-note {
-      color: #BCAAA4;
-      max-width: 520px;
-      margin: 0 auto 10px;
-    }
-    .footer-pr {
-      color: #A1887F;
-      font-size: 11px;
-      margin: 0;
-    }
-    .empty-box {
-      grid-column: 1 / -1;
-      background: #FFFFFF;
-      border: 1px solid #E6DCD0;
-      border-radius: 16px;
-      padding: 36px 16px;
-      text-align: center;
-      font-size: 14px;
-      color: #795548;
-    }
-  </style>
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 28px 16px 40px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .share-admin {
+    margin-top: 14px;
+  }
+  .share-admin-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .share-admin-btn:hover {
+    background: var(--surface);
+    color: var(--ink);
+  }
+</style>
 </head>
 <body>
 
-  <header class="site-header">
-    <div class="header-inner">
-      <a href="index.html" class="brand">
-        <span class="brand-icon">☕</span>
-        <span>マンガ蔵<span class="brand-sub">Kindle名作・高還元セール速報</span></span>
-      </a>
-      <a href="[https://x.com/book___kura](https://x.com/book___kura)" target="_blank" rel="noopener noreferrer" class="x-btn">
-        𝕏 速報をフォロー
-      </a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a href="./" class="brand">
+      <span class="brand-icon">☕</span>
+      <span>マンガ蔵</span>
+    </a>
+    <a href="[https://x.com/book___kura](https://x.com/book___kura)" target="_blank" rel="noopener noreferrer" class="x-btn">𝕏 速報をフォロー</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-banner">
+      <div class="hero-title">マンガ蔵</div>
+      <div class="hero-sub">Kindle名作・高還元セール速報</div>
+      <div class="hero-badge">毎朝 7:00 更新</div>
     </div>
-  </header>
+    <div class="hero-desc">
+      📚 広告ベタ貼りなし。50%以上還元・99円セール・1〜3巻無料の名作を毎日厳選してお届けします。
+      <div class="hero-updated" id="heroUpdated">最終更新：読み込み中...</div>
+    </div>
+  </section>
 
-  <main class="container">
-    <section class="hero-card">
-      <img src="banner.jpg" alt="マンガ蔵 Kindle名作・高還元セール速報" class="hero-img">
-      <div class="hero-caption">
-        <span>📚 広告ベタ貼りなし。50%以上還元・99円セール・1〜3巻無料の名作を毎日厳選してお届けします。</span>
-        <span id="lastUpdatedBadge" class="hero-updated"></span>
-      </div>
-    </section>
+  <section class="panel">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="search" id="searchInput" class="search-input" placeholder="作品名・著者名を入力すると対象の本を直接検索..." autocomplete="off">
+      <button type="button" id="clearBtn" class="clear-btn" aria-label="検索をクリア">✕</button>
+    </div>
+    <p class="search-hint">※キーワード入力で全特集の中から対象コミックとAmazon直リンクを横断表示します</p>
+    <div class="chips" id="tagChips">
+      <button type="button" class="chip active" data-tag="ALL">すべて表示</button>
+      <button type="button" class="chip" data-tag="99円">🏷️ 99円・大幅割引</button>
+      <button type="button" class="chip" data-tag="50%">✨ 50%以上ポイント還元</button>
+      <button type="button" class="chip" data-tag="無料">🆓 1〜3巻無料</button>
+      <button type="button" class="chip" data-tag="完結">📚 全巻完結イッキ読み</button>
+    </div>
+  </section>
 
-    <section class="filter-box">
-      <div class="search-wrap">
-        <input id="searchInput" class="search-input" type="text" placeholder="🔍 作品名・著者名を入力すると対象の本を直接検索できます">
-        <button id="clearBtn" class="clear-btn" type="button" aria-label="クリア">×</button>
-      </div>
-      <p class="search-hint">※キーワード入力で全特集の中から対象コミックとAmazon直リンクを横断表示します</p>
-      <div class="tag-bar" id="tagBar">
-        <button data-cat="ALL" class="tag-btn active">すべて表示</button>
-        <button data-cat="99円セール" class="tag-btn">🏷️ 99円・大幅割引</button>
-        <button data-cat="50%還元" class="tag-btn">✨ 50%以上ポイント還元</button>
-        <button data-cat="無料コミック" class="tag-btn">📖 1〜3巻無料</button>
-        <button data-cat="完結名作" class="tag-btn">📚 完結イッキ読み</button>
-      </div>
-    </section>
-
+  <!-- Direct Book Search Section (shown when typing search query) -->
+  <section id="bookResultsSec" class="book-results">
     <div class="sec-head">
       <div>
-        <span id="secSub" class="sec-sub">DAILY CURATED FAIR</span>
-        <h1 id="secTitle" class="sec-title">本日のKindleセール特集棚</h1>
+        <div class="sec-kicker">DIRECT BOOK SEARCH</div>
+        <h2 class="sec-title">該当コミック一覧</h2>
       </div>
-      <span id="countLabel" class="count-pill"></span>
+      <span class="sec-count" id="bookCount">0 作品</span>
     </div>
+    <div id="bookGrid" class="book-grid"></div>
+  </section>
 
-    <div id="mainContent">
-      <div class="empty-box">☕ 本棚を準備しています...</div>
+  <!-- Curated Feature Articles Section -->
+  <section id="articlesSec">
+    <div class="sec-head">
+      <div>
+        <div class="sec-kicker">DAILY CURATED FAIR</div>
+        <h2 class="sec-title">本日のKindleセール特集棚</h2>
+      </div>
+      <span class="sec-count" id="articleCount">全 0 特集</span>
     </div>
-  </main>
+    <div id="articleList" class="article-list"></div>
+  </section>
+</main>
 
-  <footer class="site-footer">
-    <p class="footer-title">☕ マンガ蔵 – Kindle名作・高還元セール速報</p>
-    <p class="footer-note">Kindleの大型ポイント還元・99円均一・無料キャンペーンから、大人の読書時間にぴったりの名作を毎日厳選して紹介しています。</p>
-    <p class="footer-pr">Amazonのアソシエイトとして、当メディアは適格販売により収入を得ています。</p>
-  </footer>
+<footer>
+  <p>マンガ蔵 - Kindleコミックセール・高還元情報メディア</p>
+  <p style="margin-top:4px;">※Amazonのアソシエイトとして、当メディアは適格販売により収入を得ています。</p>
+  <div class="share-admin">
+    <button id="xSharePostBtn" type="button" class="share-admin-btn">𝕏 今日の速報をポスト</button>
+  </div>
+</footer>
 
-  <script>
-    let allArticles = [];
-    let currentTag = "ALL";
-    const TAG_ID = "skusagi8655-22";
+<script>
+(async function() {
+  let articles = [];
+  let activeTag = "ALL";
+  let query = "";
 
-    function render() {
-      const inputEl = document.getElementById("searchInput");
-      const clearEl = document.getElementById("clearBtn");
-      const q = inputEl.value.trim().toLowerCase();
-      clearEl.style.display = q ? "block" : "none";
+  const searchInput = document.getElementById("searchInput");
+  const clearBtn = document.getElementById("clearBtn");
+  const tagChips = document.getElementById("tagChips");
+  const articleList = document.getElementById("articleList");
+  const articleCount = document.getElementById("articleCount");
+  const articlesSec = document.getElementById("articlesSec");
+  const bookResultsSec = document.getElementById("bookResultsSec");
+  const bookGrid = document.getElementById("bookGrid");
+  const bookCount = document.getElementById("bookCount");
+  const heroUpdated = document.getElementById("heroUpdated");
 
-      const container = document.getElementById("mainContent");
+  try {
+    const res = await fetch("articles.json?t=" + Date.now());
+    articles = await res.json();
+    if (articles.length > 0) {
+      heroUpdated.textContent = "最終更新：" + articles[0].date;
+    }
+  } catch (e) {
+    heroUpdated.textContent = "最終更新：本日";
+  }
 
-      // キーワード入力時：全アーカイブ内の「本そのもの」を横断検索してダイレクト表示
-      if (q) {
-        document.getElementById("secSub").textContent = "DIRECT BOOK SEARCH";
-        document.getElementById("secTitle").textContent = `「${inputEl.value.trim()}」の検索結果`;
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
 
-        const seen = new Set();
-        const hitBooks = [];
+  function render() {
+    const q = query.trim().toLowerCase();
+    clearBtn.style.display = q ? "block" : "none";
 
-        allArticles.forEach(art => {
-          if (currentTag !== "ALL" && art.tag !== currentTag) return;
-
-          // 新形式（books配列あり）
-          if (Array.isArray(art.books) && art.books.length) {
-            art.books.forEach(b => {
-              const hay = `${b.t} ${b.a} ${b.d} ${b.c} ${art.tag}`.toLowerCase();
-              if (hay.includes(q) && !seen.has(b.t)) {
-                seen.add(b.t);
-                hitBooks.push({ ...b, artTitle: art.title, artPath: art.path, artDate: art.date });
-              }
-            });
-          } else if (Array.isArray(art.titles)) {
-            // 過去記事（titles配列のみ）からのフォールバック対応
-            art.titles.forEach(t => {
-              const hay = `${t} ${art.title} ${art.tag}`.toLowerCase();
-              if (hay.includes(q) && !seen.has(t)) {
-                seen.add(t);
-                const fallbackUrl = `[https://www.amazon.co.jp/s?k=$](https://www.amazon.co.jp/s?k=$){encodeURIComponent(t + " 1巻 Kindle")}&i=digital-text&tag=${TAG_ID}`;
-                hitBooks.push({
-                  t,
-                  a: "",
-                  d: `${art.tag} 対象ピックアップ作品`,
-                  b: art.tag,
-                  c: "",
-                  u: fallbackUrl,
-                  artTitle: art.title,
-                  artPath: art.path,
-                  artDate: art.date
-                });
-              }
-            });
+    // 1. When keyword is entered: show direct book results across all articles
+    if (q) {
+      const matchedBooks = [];
+      const seen = new Set();
+      for (const art of articles) {
+        const books = art.books || [];
+        for (const b of books) {
+          const hay = `${b.t} ${b.a} ${b.d} ${b.c}`.toLowerCase();
+          if (hay.includes(q)) {
+            const key = `${b.t}|${b.d}`;
+            if (!seen.has(key)) {
+              seen.add(key);
+              matchedBooks.push({ ...b, artTitle: art.title, artPath: art.path, artDate: art.date });
+            }
           }
-        });
-
-        document.getElementById("countLabel").textContent = `${hitBooks.length} 作品ヒット`;
-
-        if (!hitBooks.length) {
-          container.innerHTML = `<div class="empty-box">「${inputEl.value.trim()}」に一致する作品は見つかりませんでした。別の作品名や著者名をお試しください。</div>`;
-          return;
         }
-
-        container.innerHTML = `<div class="book-grid">` + hitBooks.map(b => {
-          const isDirect = (b.u || "").includes("/dp/");
-          const btnText = isDirect ? "Kindle商品ページへ ↗" : "Amazonでチェック ↗";
-          return `
-          <div class="book-hit">
-            <div class="bh-top">
-              <span class="bh-badge">${b.b || "セール"}</span>
-              ${b.a ? `<span class="bh-author">${b.a}</span>` : ""}
-              <span class="bh-date">${b.artDate} 掲載</span>
-            </div>
-            <h2 class="bh-title">${b.t}</h2>
-            <p class="bh-deal">${b.d}</p>
-            ${b.c ? `<p class="bh-comment">${b.c}</p>` : ""}
-            <div class="bh-foot">
-              <a href="${b.artPath}" class="bh-art-link">📄 掲載特集ページを見る</a>
-              <a href="${b.u}" target="_blank" rel="noopener noreferrer" class="bh-amz-btn">${btnText}</a>
-            </div>
-          </div>`;
-        }).join("") + `</div>`;
-        return;
+        // Fallback for older articles without `books` array
+        if (!books.length && Array.isArray(art.titles)) {
+          for (const t of art.titles) {
+            if (t.toLowerCase().includes(q) && !seen.has(t)) {
+              seen.add(t);
+              matchedBooks.push({
+                t, a: "", d: art.tag, b: "掲載作品", c: "特集記事内で紹介中のタイトルです。",
+                u: `[https://www.amazon.co.jp/s?k=$](https://www.amazon.co.jp/s?k=$){encodeURIComponent(t + " Kindle")}&i=digital-text&tag=skusagi8655-22`,
+                artTitle: art.title, artPath: art.path, artDate: art.date
+              });
+            }
+          }
+        }
       }
 
-      // 通常時：本日のKindleセール特集棚（アーカイブ一覧）
-      document.getElementById("secSub").textContent = "DAILY CURATED FAIR";
-      document.getElementById("secTitle").textContent = "本日のKindleセール特集棚";
-
-      const filtered = allArticles.filter(a => currentTag === "ALL" || a.tag === currentTag);
-      document.getElementById("countLabel").textContent = `全 ${filtered.length} 特集`;
-
-      if (!filtered.length) {
-        container.innerHTML = `<div class="empty-box">該当する特集が見つかりませんでした。</div>`;
-        return;
-      }
-
-      container.innerHTML = `<div class="article-grid">` + filtered.map((a, idx) => {
-        const sampleTitles = (a.titles || []).slice(0, 4).map(t => `<span class="sample-chip">『${t}』</span>`).join("");
-        return `
-        <a href="${a.path}" class="article-card">
-          <div>
-            <div class="card-meta">
-              ${idx === 0 ? '<span class="badge-new">NEW</span>' : ''}
-              <span class="badge-tag">${a.tag}</span>
-              <span class="card-date">${a.date}</span>
+      bookResultsSec.style.display = "block";
+      bookCount.textContent = `${matchedBooks.length} 作品`;
+      if (matchedBooks.length === 0) {
+        bookGrid.innerHTML = `<div class="empty-box">「${esc(query)}」に一致する作品は見つかりませんでした。別の作品名や著者名でお試しください。</div>`;
+      } else {
+        bookGrid.innerHTML = matchedBooks.map(b => `
+          <div class="bk-card">
+            <div class="bk-top">
+              <span class="bk-badge">${esc(b.b || "セール")}</span>
+              ${b.a ? `<span class="bk-author">${esc(b.a)}</span>` : ""}
+              <span class="bk-src">${esc(b.artDate)} 掲載</span>
             </div>
-            <h2 class="card-title">${a.title}</h2>
-            <p class="card-lead">${a.lead}</p>
-            <div class="sample-chips">${sampleTitles}</div>
+            <div class="bk-title"><a href="${esc(b.u)}" target="_blank" rel="noopener noreferrer">${esc(b.t)}</a></div>
+            ${b.d ? `<div class="bk-deal">${esc(b.d)}</div>` : ""}
+            ${b.c ? `<div class="bk-comment">${esc(b.c)}</div>` : ""}
+            <div class="bk-actions">
+              <a href="${esc(b.u)}" target="_blank" rel="noopener noreferrer" class="btn-amz">${b.u.includes('/dp/') ? 'Kindle商品ページへ ↗' : 'Amazonでチェック ↗'}</a>
+              <a href="${esc(b.artPath)}" class="btn-art">掲載特集を見る</a>
+            </div>
           </div>
-          <div class="card-foot">
-            <span class="card-count">📚 厳選 ${a.count} 作品収録</span>
-            <span class="card-link">特集を読む →</span>
-          </div>
-        </a>`;
-      }).join("") + `</div>`;
+        `).join("");
+      }
+    } else {
+      bookResultsSec.style.display = "none";
     }
 
-    document.querySelectorAll(".tag-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        currentTag = btn.dataset.cat;
-        document.querySelectorAll(".tag-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        render();
-      });
+    // 2. Render curated articles filtered by category tag (and query if matched)
+    const filteredArts = articles.filter(a => {
+      const tagOk = activeTag === "ALL" || (a.tag && a.tag.includes(activeTag)) || (a.title && a.title.includes(activeTag));
+      if (!tagOk) return false;
+      if (!q) return true;
+      const inMeta = `${a.title} ${a.lead} ${a.tag}`.toLowerCase().includes(q);
+      const inTitles = Array.isArray(a.titles) && a.titles.some(t => t.toLowerCase().includes(q));
+      return inMeta || inTitles;
     });
 
-    document.getElementById("searchInput").addEventListener("input", render);
-    document.getElementById("clearBtn").addEventListener("click", () => {
-      document.getElementById("searchInput").value = "";
-      render();
-    });
+    articleCount.textContent = `全 ${filteredArts.length} 特集`;
+    if (filteredArts.length === 0) {
+      articleList.innerHTML = `<div class="empty-box">該当する特集記事がありません。</div>`;
+    } else {
+      articleList.innerHTML = filteredArts.map((a, idx) => `
+        <a href="${esc(a.path)}" class="art-card">
+          <div class="art-meta">
+            ${idx === 0 && activeTag === "ALL" && !q ? '<span class="badge-new">NEW</span>' : ''}
+            <span class="badge-tag">${esc(a.tag || "Kindleセール")}</span>
+            <span class="art-date">${esc(a.date)}</span>
+          </div>
+          <h3 class="art-title">${esc(a.title)}</h3>
+          <p class="art-lead">${esc(a.lead)}</p>
+          <div class="art-foot">
+            <span>厳選 ${a.count || 0} 作品収録</span>
+            <span>特集棚を開く →</span>
+          </div>
+        </a>
+      `).join("");
+    }
+  }
 
-    fetch("articles.json?t=" + Date.now())
-      .then(r => r.json())
-      .then(data => {
-        allArticles = data;
-        if (data.length && data[0].date) {
-          document.getElementById("lastUpdatedBadge").textContent = `最終更新：${data[0].date}`;
-        }
-        render();
-      })
-      .catch(() => {
-        document.getElementById("mainContent").innerHTML = `<div class="empty-box">GitHub Actionsを実行すると最初の特集記事が自動生成されます！</div>`;
-      });
-  </script>
+  searchInput.addEventListener("input", e => {
+    query = e.target.value;
+    render();
+  });
+
+  clearBtn.addEventListener("click", () => {
+    query = "";
+    searchInput.value = "";
+    render();
+    searchInput.focus();
+  });
+
+  tagChips.addEventListener("click", e => {
+    const btn = e.target.closest(".chip");
+    if (!btn) return;
+    tagChips.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+    btn.classList.add("active");
+    activeTag = btn.dataset.tag;
+    render();
+  });
+
+  // 1-tap X share button using generated x_post.txt
+  document.getElementById("xSharePostBtn")?.addEventListener("click", async () => {
+    try {
+      const res = await fetch("x_post.txt?t=" + Date.now());
+      const text = await res.text();
+      const intentUrl = "[https://x.com/intent/tweet?text=](https://x.com/intent/tweet?text=)" + encodeURIComponent(text);
+      window.open(intentUrl, "_blank", "noopener,noreferrer");
+    } catch (e) {
+      alert("x_post.txt の読み込みに失敗しました");
+    }
+  });
+
+  render();
+})();
+</script>
 </body>
 </html>
