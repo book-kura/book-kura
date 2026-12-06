@@ -24,35 +24,63 @@ def make_svg(title, author, sec):
   svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="140" height="198" viewBox="0 0 140 198"><rect width="140" height="198" fill="{bg}"/><rect x="10" y="8" width="122" height="182" fill="none" stroke="{ac}" stroke-width="1.5" rx="3"/><text x="72" y="72" text-anchor="middle" font-family="serif" font-weight="bold" font-size="12" fill="{fg}">{ts}</text><text x="72" y="156" text-anchor="middle" font-family="sans-serif" font-size="9" fill="{fg}">{a}</text><text x="72" y="180" text-anchor="middle" font-family="serif" font-size="7" fill="{ac}" font-weight="bold">MANGA KURA</text></svg>'
   return "data:image/svg+xml;utf8," + quote(svg)
 
-def fetch_google_books_cover(title):
+def fetch_manga_cover(title, author):
+  """
+  登録不要・503なしの2つの公式APIから日本の商業コミック書影を取得する
+  1. Google Books API (intitle + author検索)
+  2. 国立国会図書館サーチ (OpenSearch -> ISBN -> 書影サムネイルAPI)
+  """
+  # 1. Google Books API
+  for q_str in [f"intitle:{title} {author}".strip(), f"{title} 1"]:
+    try:
+      gb = P + f"www.googleapis.com/books/v1/volumes?q={quote(q_str)}&langRestrict=ja&maxResults=5"
+      with urllib.request.urlopen(gb, timeout=4) as resp:
+        for it in json.loads(resp.read().decode()).get("items", []):
+          vi = it.get("volumeInfo", {})
+          lk = vi.get("imageLinks", {})
+          tb = lk.get("thumbnail") or lk.get("smallThumbnail")
+          if tb:
+            return tb.replace("http://", P).replace("&edge=curl", "")
+    except Exception:
+      pass
+
+  # 2. 国立国会図書館サーチ書影API（日本の商業コミックのISBNから公式表紙を取得）
   try:
-    gb = P + f"www.googleapis.com/books/v1/volumes?q={quote(title)}&maxResults=3"
-    with urllib.request.urlopen(gb, timeout=4) as resp:
-      for it in json.loads(resp.read().decode()).get("items", []):
-        lk = it.get("volumeInfo", {}).get("imageLinks", {})
-        tb = lk.get("thumbnail") or lk.get("smallThumbnail")
-        if tb:
-          return tb.replace("http://", P).replace("&edge=curl", "")
+    ndl_url = P + f"ndlsearch.ndl.go.jp/api/opensearch?title={quote(title)}&mediatype=books&cnt=5"
+    with urllib.request.urlopen(ndl_url, timeout=4) as resp:
+      xml_txt = resp.read().decode("utf-8", errors="ignore")
+    isbns = re.findall(r'xsi:type="dcndl:ISBN"[^>]*>([0-9X-]{10,17})<', xml_txt)
+    for raw_isbn in isbns:
+      isbn13 = re.sub(r"[^0-9X]", "", raw_isbn)
+      if len(isbn13) == 13:
+        thumb_url = P + f"ndlsearch.ndl.go.jp/thumbnail/{isbn13}.jpg"
+        req = urllib.request.Request(thumb_url, method="HEAD")
+        with urllib.request.urlopen(req, timeout=3) as h_resp:
+          if h_resp.status == 200 and int(h_resp.headers.get("Content-Length", "0")) > 1000:
+            return thumb_url
   except Exception:
     pass
+
   return ""
 
 jst = timezone(timedelta(hours=9))
 now = datetime.now(jst)
 w_idx = now.weekday()
 today_date = f"{now.year}年{now.month}月{now.day}日({['月','火','水','木','金','土','日'][w_idx]})"
-ym_str = f"{now.year}年{now.month}月"
 short_date, stamp, slug, iso = f"{now.month}/{now.day}", now.strftime("%m/%d %H:%M"), now.strftime("%Y%m%d-%H%M"), now.strftime("%Y-%m-%d")
 
-daily_angles = [
-  "週明けの通勤・通学に一気読みしたい高還元＆名作コミック特集",
-  "火曜更新！Kindleポイント還元・セール対象の話題作特集",
-  "水曜の折り返しに読破したい完結名作＆高還元コミック特集",
-  "木曜狙い目！実質半額級ポイント還元＆割引コミック特集",
-  "金曜夜から週末にイッキ読みしたい大人気コミック厳選特集",
-  "土曜の休日にじっくり浸れる高評価・定番名作コミック特集",
-  "日曜締め切り前にチェック！今週の注目セール＆還元コミックまとめ"
+# 具体的でクリックしたくなる曜日別特集カテゴリ（tag と 選書テーマを連動）
+daily_plans = [
+  ("完結名作", "【全10巻以内で完結】休日に一気読みできる濃厚ストーリー漫画20選", "全3〜10巻程度で綺麗に完結している完成度の高い名作コミックを中心に選定"),
+  ("アニメ化話題作", "【アニメ・実写化で話題沸騰】原作コミック今すぐ読むべき20選", "アニメ化・ドラマ化・映画化されて原作人気が急上昇している話題作を中心に選定"),
+  ("異世界・転生", "【異世界・転生・スキル無双】爽快ファンタジー＆令嬢コミック20選", "異世界転生・追放ざまぁ・悪役令嬢・チート能力系の人気作を中心に選定"),
+  ("50%還元対象", "【まとめ買い狙い目】Kindle高還元・長編人気シリーズ20選", "10巻以上続く人気長編やポイント還元キャンペーン常連の講談社・集英社・小学館・KADOKAWA作品を中心に選定"),
+  ("サスペンス・裏社会", "【ページをめくる手が止まらない】本格サスペンス・頭脳戦・裏社会漫画20選", "ミステリー・デスゲーム・医療・法廷・裏社会ドラマなど大人向けの骨太作品を中心に選定"),
+  ("ラブコメ・恋愛", "【胸キュン＆尊さ爆発】今一番推せる王道ラブコメ・溺愛恋愛漫画20選", "少年誌の王道ラブコメと少女・女性誌の溺愛・オフィスラブ・ファンタジー恋愛をバランスよく選定"),
+  ("マンガ賞受賞作", "【ハズレなし保証】マンガ大賞・このマンガがすごい！上位の傑作20選", "主要マンガ賞の受賞作・ノミネート作など、批評家と読者の双方から絶賛された名作を中心に選定")
 ]
+
+tag_name, daily_title, daily_theme = daily_plans[w_idx]
 
 articles = json.load(open("articles.json", encoding="utf-8")) if os.path.exists("articles.json") else []
 
@@ -67,9 +95,10 @@ exc_str = "、".join(list(exc_set)[:80]) if exc_set else "なし"
 prompt = (
   open("prompt.txt", encoding="utf-8").read()
   .replace("{today_date}", today_date)
-  .replace("{ym_str}", ym_str)
   .replace("{short_date}", short_date)
-  .replace("{daily_angle}", daily_angles[w_idx])
+  .replace("{tag_name}", tag_name)
+  .replace("{daily_title}", daily_title)
+  .replace("{daily_theme}", daily_theme)
   .replace("{exclude_titles}", exc_str)
 )
 
@@ -79,8 +108,8 @@ try:
     contents=prompt,
     config=types.GenerateContentConfig(
       response_mime_type="application/json",
-      temperature=0.7,
-      max_output_tokens=16384
+      temperature=0.75,
+      max_output_tokens=32768
     )
   )
 except Exception as e:
@@ -105,11 +134,10 @@ for it in ai_items:
   seen.add(base_t)
   sec = it.get("section") if it.get("section") in ("male", "female") else "male"
   author = it.get("author", "").strip()
-  cover = fetch_google_books_cover(base_t) or make_svg(base_t, author, sec)
+  cover = fetch_manga_cover(base_t, author) or make_svg(base_t, author, sec)
   q_amz = quote(f"{base_t} 1巻 Kindle")
-  # 誤った「無料」断言を防ぐサニタイズ
-  badge = re.sub(r"無料|0円", "注目セール", it.get("badge", "高還元対象"))
-  deal_text = re.sub(r"(\d+巻)?無料|0円で配信中", "Kindleセール・高還元対象（最新価格はリンク先で確認）", it.get("deal_text", ""))
+  badge = re.sub(r"無料|0円", tag_name, it.get("badge", tag_name))
+  deal_text = re.sub(r"(\d+巻)?無料|0円で配信中", "Kindleまとめ買い・ポイント還元対象（最新価格はAmazonでチェック）", it.get("deal_text", ""))
   items.append({
     "section": sec,
     "title": base_t,
@@ -141,15 +169,15 @@ rel_html = "".join(f'<a href="{r["path"].replace("articles/","")}" class="rc"><d
 os.makedirs("articles", exist_ok=True)
 path = f"articles/{slug}.html"
 full_url = f"{BASE_URL}/{path}"
-st, sl = re.sub(r'["<>]', '', data['article_title']), re.sub(r'["<>]', '', data.get('lead_text', ''))
+st, sl = re.sub(r'["<>]', '', data.get('article_title', daily_title)), re.sub(r'["<>]', '', data.get('lead_text', ''))
 
-html = open("template.html", encoding="utf-8").read().replace("{{TITLE}}", st).replace("{{LEAD}}", sl).replace("{{URL}}", full_url).replace("{{TAG}}", data.get("tag", "Kindleセール")).replace("{{DATE}}", today_date).replace("{{MALE_SUM}}", data.get("male_summary", "")).replace("{{FEMALE_SUM}}", data.get("female_summary", "")).replace("{{MALE_CNT}}", str(len(males))).replace("{{FEMALE_CNT}}", str(len(females))).replace("{{MALE_CARDS}}", cards_html(males)).replace("{{FEMALE_CARDS}}", cards_html(females)).replace("{{RELATED}}", rel_html)
+html = open("template.html", encoding="utf-8").read().replace("{{TITLE}}", st).replace("{{LEAD}}", sl).replace("{{URL}}", full_url).replace("{{TAG}}", tag_name).replace("{{DATE}}", today_date).replace("{{MALE_SUM}}", data.get("male_summary", "")).replace("{{FEMALE_SUM}}", data.get("female_summary", "")).replace("{{MALE_CNT}}", str(len(males))).replace("{{FEMALE_CNT}}", str(len(females))).replace("{{MALE_CARDS}}", cards_html(males)).replace("{{FEMALE_CARDS}}", cards_html(females)).replace("{{RELATED}}", rel_html)
 open(path, "w", encoding="utf-8").write(html)
 
 picks = [f"・『{it['title']}』（{it['badge']}）" for it in items[:3]]
 x_body = (
-  f"☕️【Kindleセール速報】\n"
-  f"{data['article_title']}\n\n"
+  f"☕️【Kindleコミック特集】\n"
+  f"{st}\n\n"
   + "\n".join(picks) +
   f"\nほか厳選{len(items)}作品を掲載📚\n\n"
   f"▼ 一覧はこちら\n{full_url}\n"
@@ -169,9 +197,9 @@ light_books = [{
 articles.insert(0, {
   "slug": slug,
   "path": path,
-  "title": data["article_title"],
-  "lead": data.get("lead_text", ""),
-  "tag": data.get("tag", "Kindleセール"),
+  "title": st,
+  "lead": sl,
+  "tag": tag_name,
   "date": today_date,
   "iso_date": iso,
   "pub_rfc": format_datetime(now),
