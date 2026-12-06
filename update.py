@@ -102,23 +102,21 @@ def render_cards(item_list):
   cards = []
   for it in item_list:
     cards.append(f"""
-    <div class="bg-white border border-[#E6DCD0] rounded-2xl p-4 flex gap-3.5 shadow-sm hover:shadow-md hover:border-[#BCAAA4] transition">
-      <img src="{it['image_url']}" alt="{it['title']}" class="w-20 h-28 object-cover rounded-lg border border-[#E6DCD0] shadow-sm shrink-0">
-      <div class="flex-1 min-w-0 flex flex-col justify-between">
+    <div class="book-card">
+      <img src="{it['image_url']}" alt="{it['title']}" class="book-cover">
+      <div class="book-body">
         <div>
-          <div class="flex items-center gap-1.5 mb-1">
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#EFE6D8] text-[#4A3222]">{it.get('badge','セール')}</span>
-            <span class="text-[11px] text-[#8D6E63] truncate">{it.get('author','')}</span>
+          <div class="book-meta">
+            <span class="book-badge">{it.get('badge','セール')}</span>
+            <span class="book-author">{it.get('author','')}</span>
           </div>
-          <h3 class="font-serif-jp font-extrabold text-[#3E2723] text-sm sm:text-base leading-snug mb-1">{it['title']}</h3>
-          <p class="text-sm font-black text-[#B71C1C] mb-1">{it.get('deal_text','')}</p>
-          <p class="text-xs text-[#6D4C41] line-clamp-2 leading-relaxed">{it.get('comment','')}</p>
+          <h3 class="book-title">{it['title']}</h3>
+          <p class="book-deal">{it.get('deal_text','')}</p>
+          <p class="book-comment">{it.get('comment','')}</p>
         </div>
-        <div class="mt-3 pt-2 border-t border-[#F5EFE6] flex items-center justify-between gap-2">
-          <span class="text-[11px] text-[#A1887F]">確認：{updated_stamp}</span>
-          <a href="{it['url']}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center bg-[#4A3222] hover:bg-[#3E2723] text-[#FAF6F0] font-bold text-xs px-4 py-2 rounded-full shadow-sm transition">
-            Amazonでチェック ↗
-          </a>
+        <div class="book-foot">
+          <span class="book-time">確認：{updated_stamp}</span>
+          <a href="{it['url']}" target="_blank" rel="noopener noreferrer" class="amz-btn">Amazonでチェック ↗</a>
         </div>
       </div>
     </div>""")
@@ -127,12 +125,12 @@ def render_cards(item_list):
 related_html = ""
 for rel in articles[:5]:
   related_html += f"""
-  <a href="{rel['path'].replace('articles/', '')}" class="block bg-white border border-[#E6DCD0] rounded-xl p-3.5 hover:border-[#8D6E63] transition">
-    <div class="flex items-center gap-2 mb-1">
-      <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#F5EFE6] text-[#5D4037]">{rel['tag']}</span>
-      <span class="text-xs text-[#8D6E63]">{rel['date']}</span>
+  <a href="{rel['path'].replace('articles/', '')}" class="rel-card">
+    <div class="rel-meta">
+      <span class="rel-tag">{rel['tag']}</span>
+      <span class="rel-date">{rel['date']}</span>
     </div>
-    <p class="font-serif-jp text-sm font-bold text-[#3E2723] line-clamp-2">{rel['title']}</p>
+    <p class="rel-title">{rel['title']}</p>
   </a>"""
 
 os.makedirs("articles", exist_ok=True)
@@ -154,88 +152,340 @@ article_html = f"""<!DOCTYPE html>
   <meta property="og:url" content="{full_article_url}">
   <meta property="og:image" content="{BASE_URL}/banner.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
-  <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
-  <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
-  <link href="[https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap](https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap)" rel="stylesheet">
   <style>
+    *, *::before, *::after {{ box-sizing: border-box; }}
     body {{
-      font-family: 'Zen Kaku Gothic New', sans-serif;
+      margin: 0;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
       background-color: #FAF6F0;
       color: #3E2723;
+      line-height: 1.6;
     }}
-    .font-serif-jp {{
-      font-family: 'Shippori Mincho', serif;
+    a {{ color: inherit; text-decoration: none; }}
+    img {{ max-width: 100%; display: block; }}
+
+    .site-header {{
+      background: rgba(250, 246, 240, 0.95);
+      border-bottom: 1px solid #E6DCD0;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }}
+    .header-inner {{
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 0 16px;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }}
+    .brand {{
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 17px;
+      color: #3E2723;
+    }}
+    .brand-icon {{
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #4A3222;
+      color: #FAF6F0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+    }}
+    .back-btn {{
+      font-size: 12px;
+      font-weight: bold;
+      color: #4A3222;
+      background: #EFE6D8;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }}
+
+    .container {{
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }}
+    .mini-banner {{
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #E6DCD0;
+      margin-bottom: 18px;
+    }}
+    .mini-banner img {{
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+    }}
+    .meta-row {{
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #795548;
+      margin-bottom: 8px;
+    }}
+    .tag-pill {{
+      background: #4A3222;
+      color: #FAF6F0;
+      font-weight: bold;
+      padding: 2px 10px;
+      border-radius: 999px;
+    }}
+    .art-title {{
+      margin: 0 0 8px;
+      font-size: 21px;
+      font-weight: 800;
+      line-height: 1.4;
+      color: #3E2723;
+    }}
+    .pr-note {{
+      font-size: 11px;
+      color: #8D6E63;
+      margin: 0 0 14px;
+    }}
+    .lead-box {{
+      background: #FFFFFF;
+      border: 1px solid #E6DCD0;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 14px;
+      color: #5D4037;
+      margin-bottom: 20px;
+    }}
+    .toc-box {{
+      background: #F5EFE6;
+      border: 1px solid #DFD3C3;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 28px;
+    }}
+    .toc-head {{
+      margin: 0 0 8px;
+      font-size: 12px;
+      font-weight: bold;
+      color: #4A3222;
+    }}
+    .toc-list {{
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #5D4037;
+    }}
+    .toc-list li {{ margin-bottom: 6px; }}
+    .toc-list a:hover {{ text-decoration: underline; }}
+
+    .sec-block {{ margin-bottom: 36px; }}
+    .sec-h2 {{
+      font-size: 17px;
+      font-weight: 800;
+      background: #FFFFFF;
+      padding: 8px 12px;
+      border-radius: 0 10px 10px 0;
+      margin: 0 0 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }}
+    .sec-male {{ border-left: 4px solid #B45309; }}
+    .sec-female {{ border-left: 4px solid #BE185D; }}
+
+    .card-stack {{
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }}
+    .book-card {{
+      background: #FFFFFF;
+      border: 1px solid #E6DCD0;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      gap: 14px;
+      box-shadow: 0 2px 6px rgba(62, 39, 35, 0.04);
+    }}
+    .book-cover {{
+      width: 80px;
+      height: 112px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid #E6DCD0;
+      flex-shrink: 0;
+    }}
+    .book-body {{
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }}
+    .book-meta {{
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }}
+    .book-badge {{
+      font-size: 11px;
+      font-weight: bold;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #EFE6D8;
+      color: #4A3222;
+    }}
+    .book-author {{
+      font-size: 11px;
+      color: #8D6E63;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }}
+    .book-title {{
+      margin: 0 0 4px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #3E2723;
+      line-height: 1.35;
+    }}
+    .book-deal {{
+      margin: 0 0 4px;
+      font-size: 14px;
+      font-weight: 900;
+      color: #B71C1C;
+    }}
+    .book-comment {{
+      margin: 0;
+      font-size: 12px;
+      color: #6D4C41;
+      line-height: 1.5;
+    }}
+    .book-foot {{
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid #F5EFE6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }}
+    .book-time {{
+      font-size: 11px;
+      color: #A1887F;
+    }}
+    .amz-btn {{
+      background: #4A3222;
+      color: #FAF6F0;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 7px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }}
+
+    .rel-sec {{
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid #E6DCD0;
+    }}
+    .rel-h2 {{
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0 0 12px;
+    }}
+    .rel-card {{
+      display: block;
+      background: #FFFFFF;
+      border: 1px solid #E6DCD0;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }}
+    .rel-meta {{
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }}
+    .rel-tag {{
+      font-size: 11px;
+      font-weight: bold;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #F5EFE6;
+      color: #5D4037;
+    }}
+    .rel-date {{ font-size: 11px; color: #8D6E63; }}
+    .rel-title {{ margin: 0; font-size: 13px; font-weight: bold; color: #3E2723; }}
+
+    .site-footer {{
+      background: #3E2723;
+      color: #D7CCC8;
+      text-align: center;
+      padding: 28px 16px;
+      font-size: 12px;
+      margin-top: 40px;
     }}
   </style>
 </head>
-<body class="antialiased">
-  <header class="bg-[#FAF6F0]/90 backdrop-blur-md border-b border-[#E6DCD0] sticky top-0 z-30">
-    <div class="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between">
-      <a href="../index.html" class="flex items-center gap-2">
-        <span class="w-7 h-7 rounded-full bg-[#4A3222] text-[#FAF6F0] flex items-center justify-center text-xs">☕</span>
-        <span class="font-serif-jp font-extrabold text-lg text-[#3E2723]">マンガ蔵</span>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="../index.html" class="brand">
+        <span class="brand-icon">☕</span>
+        <span>マンガ蔵</span>
       </a>
-      <a href="../index.html" class="text-xs font-bold text-[#4A3222] bg-[#EFE6D8] px-3.5 py-1.5 rounded-full hover:bg-[#E6DCD0] transition">← 特集一覧へ</a>
+      <a href="../index.html" class="back-btn">← 特集一覧へ</a>
     </div>
   </header>
 
-  <main class="max-w-3xl mx-auto px-4 py-6">
-    <div class="mb-5 rounded-xl overflow-hidden border border-[#E6DCD0] shadow-sm">
-      <a href="../index.html"><img src="../banner.jpg" alt="マンガ蔵バナー" class="w-full h-24 sm:h-32 object-cover"></a>
+  <main class="container">
+    <div class="mini-banner">
+      <a href="../index.html"><img src="../banner.jpg" alt="マンガ蔵バナー"></a>
     </div>
 
-    <div class="flex items-center gap-2 text-xs text-[#795548] mb-2">
-      <span class="bg-[#4A3222] text-[#FAF6F0] font-bold px-2.5 py-0.5 rounded-full">{data.get('tag','Kindleセール')}</span>
+    <div class="meta-row">
+      <span class="tag-pill">{data.get('tag','Kindleセール')}</span>
       <span>最終更新：{today_date}</span>
     </div>
 
-    <h1 class="font-serif-jp text-xl sm:text-2xl font-extrabold text-[#3E2723] leading-snug mb-2">{data['article_title']}</h1>
-    <p class="text-[11px] text-[#8D6E63] mb-4">PR：本ページはAmazonアソシエイト・プログラムによる収益を得ています。</p>
+    <h1 class="art-title">{data['article_title']}</h1>
+    <p class="pr-note">PR：本ページはAmazonアソシエイト・プログラムによる収益を得ています。</p>
 
-    <div class="bg-white border border-[#E6DCD0] rounded-2xl p-4 mb-6 text-sm leading-relaxed text-[#5D4037] shadow-sm">
-      {data.get('lead_text','')}
-    </div>
+    <div class="lead-box">{data.get('lead_text','')}</div>
 
-    <nav class="bg-[#F5EFE6] border border-[#DFD3C3] rounded-2xl p-4 mb-8">
-      <p class="text-xs font-bold text-[#4A3222] mb-2">📑 本日の特集目次（タップで移動）</p>
-      <ul class="space-y-2 text-sm font-bold text-[#5D4037]">
-        <li><a href="#sec-male" class="hover:text-[#3E2723] hover:underline">1. 男性コミック『{data.get('male_summary','人気作品')}』など（{len(male_items)}作品）</a></li>
-        <li><a href="#sec-female" class="hover:text-[#3E2723] hover:underline">2. 女性コミック『{data.get('female_summary','人気作品')}』など（{len(female_items)}作品）</a></li>
+    <nav class="toc-box">
+      <p class="toc-head">📑 本日の特集目次（タップで移動）</p>
+      <ul class="toc-list">
+        <li><a href="#sec-male">1. 男性コミック『{data.get('male_summary','人気作品')}』など（{len(male_items)}作品）</a></li>
+        <li><a href="#sec-female">2. 女性コミック『{data.get('female_summary','人気作品')}』など（{len(female_items)}作品）</a></li>
       </ul>
     </nav>
 
-    <section id="sec-male" class="mb-10 scroll-mt-16">
-      <h2 class="font-serif-jp text-lg font-extrabold text-[#3E2723] border-l-4 border-[#B45309] pl-3 py-1.5 mb-4 bg-white rounded-r-xl shadow-sm">
-        男性コミック『{data.get('male_summary','')}』など
-      </h2>
-      <div class="space-y-3">
-        {render_cards(male_items)}
-      </div>
+    <section id="sec-male" class="sec-block">
+      <h2 class="sec-h2 sec-male">男性コミック『{data.get('male_summary','')}』など</h2>
+      <div class="card-stack">{render_cards(male_items)}</div>
     </section>
 
-    <section id="sec-female" class="mb-10 scroll-mt-16">
-      <h2 class="font-serif-jp text-lg font-extrabold text-[#3E2723] border-l-4 border-[#BE185D] pl-3 py-1.5 mb-4 bg-white rounded-r-xl shadow-sm">
-        女性コミック『{data.get('female_summary','')}』など
-      </h2>
-      <div class="space-y-3">
-        {render_cards(female_items)}
-      </div>
+    <section id="sec-female" class="sec-block">
+      <h2 class="sec-h2 sec-female">女性コミック『{data.get('female_summary','')}』など</h2>
+      <div class="card-stack">{render_cards(female_items)}</div>
     </section>
 
-    <section class="mt-12 pt-6 border-t border-[#E6DCD0]">
-      <h2 class="font-serif-jp text-base font-extrabold text-[#3E2723] mb-3">☕ あわせて読みたい新着Kindleセール特集</h2>
-      <div class="space-y-2.5">
-        {related_html if related_html else '<p class="text-xs text-[#8D6E63]">次回の更新で関連記事が追加されます。</p>'}
-      </div>
+    <section class="rel-sec">
+      <h2 class="rel-h2">☕ あわせて読みたい新着Kindleセール特集</h2>
+      {related_html if related_html else '<p style="font-size:12px;color:#8D6E63;">次回の更新で関連記事が追加されます。</p>'}
     </section>
   </main>
 
-  <footer class="bg-[#3E2723] text-[#D7CCC8] text-xs py-8 mt-12">
-    <div class="max-w-3xl mx-auto px-4 text-center space-y-2">
-      <p class="font-serif-jp font-bold text-[#FAF6F0]">☕ マンガ蔵 – Kindle名作・高還元セール速報</p>
-      <p class="text-[#A1887F]">※価格・ポイント還元率は予告なく変更される場合があります。最新の価格はAmazonの商品ページにてご確認ください。</p>
-    </div>
+  <footer class="site-footer">
+    <p style="font-weight:bold;color:#FAF6F0;margin:0 0 6px;">☕ マンガ蔵 – Kindle名作・高還元セール速報</p>
+    <p style="color:#A1887F;margin:0;">※価格・ポイント還元率は予告なく変更される場合があります。最新の価格はAmazonの商品ページにてご確認ください。</p>
   </footer>
 </body>
 </html>"""
