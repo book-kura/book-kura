@@ -70,7 +70,56 @@
   </main>
   <footer><p style="font-weight:700;color:#FAF6F0;margin:0 0 6px">☕ マンガ蔵 – Kindle名作・高還元セール速報</p><p style="color:#A1887F;margin:0">※価格・ポイント還元率は予告なく変更される場合があります。</p></footer>
   <script>
-    document.addEventListener("DOMContentLoaded",async()=>{for(const img of document.querySelectorAll("img.js-cover")){if(img.src.startsWith("http"))continue;const t=img.dataset.title;if(!t)continue;try{let u="";const r=await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(t)}&maxResults=3`);if(r.ok){const j=await r.json();for(const it of(j.items||[])){const lk=(it.volumeInfo||{}).imageLinks||{};if(lk.thumbnail||lk.smallThumbnail){u=(lk.thumbnail||lk.smallThumbnail).replace("http://","https://");break}}}if(!u){const jr=await fetch(`https://api.jikan.moe/v4/manga?q=${encodeURIComponent(t)}&limit=1`);if(jr.ok){const jj=await jr.json();u=jj?.data?.[0]?.images?.jpg?.image_url||""}}if(u)img.src=u}catch(e){}await new Promise(r=>setTimeout(r,350))}});
+    document.addEventListener("DOMContentLoaded",async()=>{
+      const norm=s=>s.split(/[〜～―：:（(]/)[0].trim();
+      for(const img of document.querySelectorAll("img.js-cover")){
+        if(img.src.startsWith("http"))continue;
+        const raw=img.dataset.title||"";
+        if(!raw)continue;
+        const shortT=norm(raw);
+        const qs=shortT&&shortT!==raw?[raw,shortT]:[raw];
+        let u="",isbn="";
+        for(const q of qs){
+          if(u)break;
+          try{
+            const r=await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}&maxResults=5`);
+            if(r.ok){
+              const j=await r.json();
+              for(const it of(j.items||[])){
+                const v=it.volumeInfo||{},lk=v.imageLinks||{};
+                if(lk.thumbnail||lk.smallThumbnail){
+                  u=(lk.thumbnail||lk.smallThumbnail).replace("http://","https://").replace("&edge=curl","");
+                  break;
+                }
+                const id=(v.industryIdentifiers||[]).find(x=>x.identifier&&(x.identifier.length===10||x.identifier.length===13));
+                if(id&&!isbn)isbn=id.identifier;
+              }
+            }
+          }catch(e){}
+          await new Promise(r=>setTimeout(r,150));
+        }
+        if(!u&&isbn){
+          try{
+            const o=await fetch(`https://api.openbd.jp/v1/get?isbn=${isbn}`);
+            if(o.ok){
+              const oj=await o.json();
+              if(oj?.[0]?.summary?.cover)u=oj[0].summary.cover.replace("http://","https://");
+            }
+          }catch(e){}
+        }
+        if(!u){
+          try{
+            const jr=await fetch(`https://api.jikan.moe/v4/manga?q=${encodeURIComponent(shortT||raw)}&limit=1`);
+            if(jr.ok){
+              const jj=await jr.json();
+              u=jj?.data?.[0]?.images?.jpg?.image_url||"";
+            }
+          }catch(e){}
+        }
+        if(u)img.src=u;
+        await new Promise(r=>setTimeout(r,200));
+      }
+    });
   </script>
 </body>
 </html>
