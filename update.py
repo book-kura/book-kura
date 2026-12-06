@@ -10,18 +10,6 @@ TAG = os.environ.get("AMAZON_TRACKING_ID") or "skusagi8655-22"
 BASE_URL = "https://book-kura.github.io/book-kura"
 client = genai.Client(api_key=API_KEY)
 
-def clean_href(u):
-  m = re.search(r"https?://[^\s\)\]\">]+", str(u or ""))
-  return m.group(0) if m else str(u or "").strip()
-
-def isbn13_to_10(s):
-  s = re.sub(r"[^0-9]", "", str(s))
-  if len(s) == 10: return s
-  if len(s) != 13 or not s.startswith("978"): return ""
-  c = s[3:12]
-  r = 11 - (sum((10 - i) * int(d) for i, d in enumerate(c)) % 11)
-  return c + ("0" if r == 11 else ("X" if r == 10 else str(r)))
-
 def make_svg(title, author, sec):
   bg, fg, ac = ("#FDF2F4", "#6B2138", "#BE185D") if sec == "female" else ("#FBF3E4", "#4A3222", "#B45309")
   t = re.sub(r"[&<>\"']", "", title)
@@ -31,39 +19,46 @@ def make_svg(title, author, sec):
   svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="140" height="198" viewBox="0 0 140 198"><rect width="140" height="198" fill="{bg}"/><rect x="10" y="8" width="122" height="182" fill="none" stroke="{ac}" stroke-width="1.5" rx="3"/><text x="72" y="72" text-anchor="middle" font-family="serif" font-weight="bold" font-size="12" fill="{fg}">{ts}</text><text x="72" y="156" text-anchor="middle" font-family="sans-serif" font-size="9" fill="{fg}">{a}</text><text x="72" y="180" text-anchor="middle" font-family="serif" font-size="7" fill="{ac}" font-weight="bold">MANGA KURA</text></svg>'
   return "data:image/svg+xml;utf8," + quote(svg)
 
-def lookup_meta(title, author, sec):
-  isbn10, cover, raws = "", "", []
-  for q in [f"{title} 1", title]:
-    try:
-      u = clean_href(f"https://www.googleapis.com/books/v1/volumes?q={quote(q)}&maxResults=5")
-      req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"})
-      with urllib.request.urlopen(req, timeout=5) as resp:
-        for it in json.loads(resp.read().decode()).get("items", []):
-          v = it.get("volumeInfo", {})
-          vt = v.get("title", "")
-          if title[:4] not in vt and vt[:4] not in title: continue
-          for idt in v.get("industryIdentifiers", []):
-            val = idt.get("identifier", "")
-            if len(val) in (10, 13):
-              raws.append(val)
-              if not isbn10: isbn10 = isbn13_to_10(val)
-          if not cover:
-            lk = v.get("imageLinks", {})
-            tb = lk.get("thumbnail") or lk.get("smallThumbnail")
-            if tb: cover = tb.replace("http://", "https://")
-      time.sleep(0.1)
-      if isbn10 and cover: break
-    except Exception: pass
+def find_kindle_asin_and_cover(title, author, sec):
+  """実在するKindle版のASIN(B0...)と書影を取得する"""
+  asin, cover = "", ""
+  # 1. Amazon Kindle検索結果から実在するB0から始まるKindle版ASINを取得
+  try:
+    q = quote(f"{title} 1巻 Kindle")
+    amz_url = f"https://www.amazon.co.jp/s?k={q}&i=digital-text"
+    req = urllib.request.Request(amz_url, headers={
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+      "Accept-Language": "ja-JP,ja;q=0.9"
+    })
+    with urllib.request.urlopen(req, timeout=6) as resp:
+      html = resp.read().decode("utf-8", errors="ignore")
+      # data-asin="B0XXXXXXXX" を抽出
+      m = re.search(r'data-asin="(B0[A-Z0-9]{8})"', html)
+      if m:
+        asin = m.group(1)
+      # 書影URLも同時に抽出
+      img_m = re.search(r'src="(https://m\.media-amazon\.com/images/I/[^"]+\._AC_[^"]+\.jpg)"', html)
+      if img_m:
+        cover = img_m.group(1)
+    time.sleep(0.35)
+  except Exception:
+    pass
+
+  # 2. 書影が取れなかった場合はGoogle Books / OpenBDから補完
   if not cover:
-    for r in raws[:2]:
-      try:
-        with urllib.request.urlopen(clean_href(f"https://api.openbd.jp/v1/get?isbn={r}"), timeout=4) as resp:
-          arr = json.loads(resp.read().decode())
-          if arr and arr[0] and arr[0].get("summary", {}).get("cover"):
-            cover = arr[0]["summary"]["cover"].replace("http://", "https://")
+    try:
+      u = f"https://www.googleapis.com/books/v1/volumes?q={quote(title)}&maxResults=3"
+      with urllib.request.urlopen(u, timeout=4) as resp:
+        for it in json.loads(resp.read().decode()).get("items", []):
+          lk = it.get("volumeInfo", {}).get("imageLinks", {})
+          tb = lk.get("thumbnail") or lk.get("smallThumbnail")
+          if tb:
+            cover = tb.replace("http://", "https://")
             break
-      except Exception: pass
-  return isbn10, (cover or make_svg(title, author, sec))
+    except Exception:
+      pass
+
+  return asin, (cover or make_svg(title, author, sec))
 
 jst = timezone(timedelta(hours=9))
 now = datetime.now(jst)
@@ -81,18 +76,27 @@ res = client.models.generate_content(model="gemini-3.8-flash", contents=prompt, 
 data = json.loads(res.text.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip())
 items = data.get("items", [])
 
+direct_cnt = 0
 for it in items:
-  isbn10, img = lookup_meta(it["title"], it.get("author", ""), it.get("section", "male"))
-  q = quote(it.get("search_query") or f"{it['title']} 1巻 Kindle")
-  it["url"] = clean_href(f"[https://www.amazon.co.jp/dp/](https://www.amazon.co.jp/dp/){isbn10}?tag={TAG}") if isbn10 else clean_href(f"[https://www.amazon.co.jp/s?k=](https://www.amazon.co.jp/s?k=){q}&i=digital-text&tag={TAG}")
+  asin, img = find_kindle_asin_and_cover(it["title"], it.get("author", ""), it.get("section", "male"))
+  if asin:
+    it["url"] = f"[https://www.amazon.co.jp/dp/](https://www.amazon.co.jp/dp/){asin}?tag={TAG}"
+    direct_cnt += 1
+  else:
+    q = quote(f"{it['title']} 1巻 Kindle")
+    it["url"] = f"[https://www.amazon.co.jp/s?k=](https://www.amazon.co.jp/s?k=){q}&i=digital-text&tag={TAG}"
   it["image_url"] = img
   it["comment"] = re.sub(r"[（(]\d+文字[）)]", "", it.get("comment", "")).strip()
+
+print(f"Kindle direct /dp/B0... links: {direct_cnt} / {len(items)}")
 
 def cards_html(lst):
   out = []
   for it in lst:
-    t, a, href = re.sub(r'["<>]', '', it['title']), re.sub(r'["<>]', '', it.get('author', '')), clean_href(it["url"])
-    lbl = "Amazon商品ページへ ↗" if "/dp/" in href else "Amazonでチェック ↗"
+    t = re.sub(r'["<>]', '', it['title'])
+    a = re.sub(r'["<>]', '', it.get('author', ''))
+    href = it["url"]
+    lbl = "Kindle商品ページへ ↗" if "/dp/" in href else "Amazonでチェック ↗"
     out.append(f'<div class="cd"><a href="{href}" target="_blank" rel="noopener noreferrer"><img src="{it["image_url"]}" data-title="{t}" alt="{t}" class="cv js-cover" loading="lazy"></a><div class="bd"><div><div class="bm"><span class="bg">{it.get("badge","セール")}</span><span class="au">{a}</span></div><h3><a href="{href}" target="_blank" rel="noopener noreferrer">{t}</a></h3><p class="dl">{it.get("deal_text","")}</p><p class="cm">{it.get("comment","")}</p></div><div class="ft"><span class="tm">確認：{stamp}</span><a href="{href}" target="_blank" rel="noopener noreferrer" class="bt">{lbl}</a></div></div></div>')
   return "\n".join(out)
 
@@ -102,7 +106,7 @@ rel_html = "".join(f'<a href="{r["path"].replace("articles/","")}" class="rc"><d
 
 os.makedirs("articles", exist_ok=True)
 path = f"articles/{slug}.html"
-full_url = clean_href(f"{BASE_URL}/{path}")
+full_url = f"{BASE_URL}/{path}"
 st, sl = re.sub(r'["<>]', '', data['article_title']), re.sub(r'["<>]', '', data.get('lead_text', ''))
 
 html = open("template.html", encoding="utf-8").read().replace("{{TITLE}}", st).replace("{{LEAD}}", sl).replace("{{URL}}", full_url).replace("{{TAG}}", data.get("tag", "Kindleセール")).replace("{{DATE}}", today_date).replace("{{MALE_SUM}}", data.get("male_summary", "")).replace("{{FEMALE_SUM}}", data.get("female_summary", "")).replace("{{MALE_CNT}}", str(len(males))).replace("{{FEMALE_CNT}}", str(len(females))).replace("{{MALE_CARDS}}", cards_html(males)).replace("{{FEMALE_CARDS}}", cards_html(females)).replace("{{RELATED}}", rel_html)
