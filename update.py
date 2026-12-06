@@ -1,4 +1,4 @@
-import os, json, re
+import os, json, re, urllib.request
 from datetime import datetime, timezone, timedelta
 from email.utils import format_datetime
 from urllib.parse import quote
@@ -25,10 +25,8 @@ def make_svg(title, author, sec):
   return "data:image/svg+xml;utf8," + quote(svg)
 
 def fetch_google_books_cover(title):
-  """503ブロックのないGoogle Books APIから書影URLを取得する"""
   try:
     gb = P + f"www.googleapis.com/books/v1/volumes?q={quote(title)}&maxResults=3"
-    import urllib.request
     with urllib.request.urlopen(gb, timeout=4) as resp:
       for it in json.loads(resp.read().decode()).get("items", []):
         lk = it.get("volumeInfo", {}).get("imageLinks", {})
@@ -47,13 +45,13 @@ ym_str = f"{now.year}年{now.month}月"
 short_date, stamp, slug, iso = f"{now.month}/{now.day}", now.strftime("%m/%d %H:%M"), now.strftime("%Y%m%d-%H%M"), now.strftime("%Y-%m-%d")
 
 daily_angles = [
-  "週明けの通勤・通学に読むべき0円＆高還元コミック特集",
-  "火曜更新！今すぐ無料ダウンロードできる話題の名作特集",
-  "水曜の折り返しに一気読みしたい高評価セールコミック特集",
-  "木曜狙い目！ワンコイン特価＆無料配信コミック特集",
-  "金曜夜から週末にイッキ読みしたい0円＆名作コミック特集",
-  "土曜の休日にじっくり浸れる高評価・期間限定無料コミック特集",
-  "日曜締め切り前に確保！今週の無料＆特価コミック総まとめ"
+  "週明けの通勤・通学に一気読みしたい高還元＆名作コミック特集",
+  "火曜更新！Kindleポイント還元・セール対象の話題作特集",
+  "水曜の折り返しに読破したい完結名作＆高還元コミック特集",
+  "木曜狙い目！実質半額級ポイント還元＆割引コミック特集",
+  "金曜夜から週末にイッキ読みしたい大人気コミック厳選特集",
+  "土曜の休日にじっくり浸れる高評価・定番名作コミック特集",
+  "日曜締め切り前にチェック！今週の注目セール＆還元コミックまとめ"
 ]
 
 articles = json.load(open("articles.json", encoding="utf-8")) if os.path.exists("articles.json") else []
@@ -75,18 +73,21 @@ prompt = (
   .replace("{exclude_titles}", exc_str)
 )
 
-# Google検索グラウンディングを有効化して最新セール情報をリアルタイム取得
-res = client.models.generate_content(
-  model="gemini-3.5-flash-lite",
-  contents=prompt,
-  config=types.GenerateContentConfig(
-    tools=[{"google_search": {}}],
-    temperature=0.3,
-    max_output_tokens=16384
+try:
+  res = client.models.generate_content(
+    model="gemini-3.8-flash",
+    contents=prompt,
+    config=types.GenerateContentConfig(
+      response_mime_type="application/json",
+      temperature=0.7,
+      max_output_tokens=16384
+    )
   )
-)
+except Exception as e:
+  print("Gemini API error:", e)
+  raise SystemExit(0)
 
-raw_text = res.text.strip()
+raw_text = res.text.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
 m = re.search(r"\{.*\}", raw_text, re.S)
 if not m:
   print("Skipped today: JSON not found in response.")
@@ -106,12 +107,15 @@ for it in ai_items:
   author = it.get("author", "").strip()
   cover = fetch_google_books_cover(base_t) or make_svg(base_t, author, sec)
   q_amz = quote(f"{base_t} 1巻 Kindle")
+  # 誤った「無料」断言を防ぐサニタイズ
+  badge = re.sub(r"無料|0円", "注目セール", it.get("badge", "高還元対象"))
+  deal_text = re.sub(r"(\d+巻)?無料|0円で配信中", "Kindleセール・高還元対象（最新価格はリンク先で確認）", it.get("deal_text", ""))
   items.append({
     "section": sec,
     "title": base_t,
     "author": author,
-    "badge": it.get("badge", "期間限定セール"),
-    "deal_text": it.get("deal_text", ""),
+    "badge": badge,
+    "deal_text": deal_text,
     "comment": re.sub(r"[（(]\d+文字[）)]", "", it.get("comment", "")).strip(),
     "url": f"{AMZ}/s?k={q_amz}&i=digital-text&tag={TAG}",
     "image_url": cover
@@ -127,7 +131,7 @@ def cards_html(lst):
     t = re.sub(r'["<>]', '', it['title'])
     a = re.sub(r'["<>]', '', it.get('author', ''))
     href = it["url"]
-    out.append(f'<div class="cd"><a href="{href}" target="_blank" rel="noopener noreferrer"><img src="{it["image_url"]}" data-title="{t}" alt="{t}" class="cv js-cover" loading="lazy"></a><div class="bd"><div><div class="bm"><span class="bg">{it["badge"]}</span><span class="au">{a}</span></div><h3><a href="{href}" target="_blank" rel="noopener noreferrer">{t}</a></h3><p class="dl">{it["deal_text"]}</p><p class="cm">{it["comment"]}</p></div><div class="ft"><span class="tm">検索確認：{stamp}</span><a href="{href}" target="_blank" rel="noopener noreferrer" class="bt">Kindleでチェック ↗</a></div></div></div>')
+    out.append(f'<div class="cd"><a href="{href}" target="_blank" rel="noopener noreferrer"><img src="{it["image_url"]}" data-title="{t}" alt="{t}" class="cv js-cover" loading="lazy"></a><div class="bd"><div><div class="bm"><span class="bg">{it["badge"]}</span><span class="au">{a}</span></div><h3><a href="{href}" target="_blank" rel="noopener noreferrer">{t}</a></h3><p class="dl">{it["deal_text"]}</p><p class="cm">{it["comment"]}</p></div><div class="ft"><span class="tm">更新：{stamp}</span><a href="{href}" target="_blank" rel="noopener noreferrer" class="bt">Kindleでチェック ↗</a></div></div></div>')
   return "\n".join(out)
 
 males = [x for x in items if x.get("section") == "male"]
@@ -181,7 +185,7 @@ json.dump(articles[:60], open("articles.json", "w", encoding="utf-8"), ensure_as
 rss = f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>マンガ蔵</title><link>{BASE_URL}/</link><description>Kindleセール速報</description>' + "".join(f'<item><title>{re.sub(r"[&<>]","",a["title"])}</title><link>{BASE_URL}/{a["path"]}</link><guid>{BASE_URL}/{a["path"]}</guid><pubDate>{a.get("pub_rfc",format_datetime(now))}</pubDate><description>{re.sub(r"[&<>]","",a["lead"])}</description></item>' for a in articles[:15]) + '</channel></rss>'
 open("feed.xml", "w", encoding="utf-8").write(rss)
 
-sm = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + f'<url><loc>{BASE_URL}/</loc></url>' + "".join(f'<url><loc>{BASE_URL}/{a["path"]}</loc></url>' for a in articles[:60]) + '</urlset>'
+sm = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="[http://www.sitemaps.org/schemas/sitemap/0.9](http://www.sitemaps.org/schemas/sitemap/0.9)">' + f'<url><loc>{BASE_URL}/</loc></url>' + "".join(f'<url><loc>{BASE_URL}/{a["path"]}</loc></url>' for a in articles[:60]) + '</urlset>'
 open("sitemap.xml", "w", encoding="utf-8").write(sm)
 
 print("Done:", path, "items:", len(items))
