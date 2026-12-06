@@ -117,7 +117,28 @@ open(path, "w", encoding="utf-8").write(html)
 x_body = f"☕️【Kindleセール速報】{data['article_title']}\n\n" + "\n".join(f"・『{x['title']}』" for x in items[:4]) + f"\nほか厳選{len(items)}作品を掲載！\n\n▼ 一覧はこちら\n{full_url}\n#Kindleセール"
 open("x_post.txt", "w", encoding="utf-8").write(x_body)
 
-articles.insert(0, {"slug": slug, "path": path, "title": data["article_title"], "lead": data.get("lead_text", ""), "tag": data.get("tag", "Kindleセール"), "date": today_date, "iso_date": iso, "pub_rfc": format_datetime(now), "count": len(items), "titles": [x["title"] for x in items]})
+light_books = [{
+  "t": x["title"],
+  "a": x.get("author", ""),
+  "d": x.get("deal_text", ""),
+  "b": x.get("badge", "セール"),
+  "c": x.get("comment", ""),
+  "u": x["url"]
+} for x in items]
+
+articles.insert(0, {
+  "slug": slug,
+  "path": path,
+  "title": data["article_title"],
+  "lead": data.get("lead_text", ""),
+  "tag": data.get("tag", "Kindleセール"),
+  "date": today_date,
+  "iso_date": iso,
+  "pub_rfc": format_datetime(now),
+  "count": len(items),
+  "titles": [x["title"] for x in items],
+  "books": light_books
+})
 json.dump(articles[:60], open("articles.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 
 rss = f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>マンガ蔵</title><link>{BASE_URL}/</link><description>Kindleセール速報</description>' + "".join(f'<item><title>{re.sub(r"[&<>]","",a["title"])}</title><link>{BASE_URL}/{a["path"]}</link><guid>{BASE_URL}/{a["path"]}</guid><pubDate>{a.get("pub_rfc",format_datetime(now))}</pubDate><description>{re.sub(r"[&<>]","",a["lead"])}</description></item>' for a in articles[:15]) + '</channel></rss>'
