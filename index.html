@@ -4,119 +4,372 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>マンガ蔵｜Kindle名作・高還元セール毎日速報ブックカフェ</title>
-  <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
-  <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
-  <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
-  <link href="[https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap](https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap)" rel="stylesheet">
   <style>
+    *, *::before, *::after { box-sizing: border-box; }
     body {
-      font-family: 'Zen Kaku Gothic New', sans-serif;
+      margin: 0;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
       background-color: #FAF6F0;
       color: #3E2723;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
     }
-    .font-serif-jp {
-      font-family: 'Shippori Mincho', serif;
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+
+    /* ヘッダー */
+    .site-header {
+      background: rgba(250, 246, 240, 0.95);
+      border-bottom: 1px solid #E6DCD0;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .header-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 16px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 18px;
+      color: #3E2723;
+    }
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #4A3222;
+      color: #FAF6F0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: #795548;
+      font-weight: normal;
+      margin-left: 6px;
+    }
+    @media (max-width: 600px) { .brand-sub { display: none; } }
+
+    .x-btn {
+      background: #3E2723;
+      color: #FAF6F0;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 7px 14px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    /* メインコンテナ */
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    /* ヒーローバナー */
+    .hero-card {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid #E6DCD0;
+      background: #F5EFE6;
+      box-shadow: 0 4px 12px rgba(62, 39, 35, 0.08);
+      margin-bottom: 24px;
+    }
+    .hero-img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      object-position: center;
+    }
+    @media (max-width: 600px) { .hero-img { height: 150px; } }
+    .hero-caption {
+      background: linear-gradient(90deg, #3E2723, #5D4037);
+      color: #FAF6F0;
+      padding: 10px 16px;
+      font-size: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .hero-updated {
+      color: #FDE68A;
+      font-weight: bold;
+      font-size: 11px;
+    }
+
+    /* 検索・フィルター枠 */
+    .filter-box {
+      background: #FFFFFF;
+      border: 1px solid #E6DCD0;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 6px rgba(62, 39, 35, 0.04);
+    }
+    .search-input {
+      width: 100%;
+      background: #FAF6F0;
+      border: 1px solid #DFD3C3;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 14px;
+      color: #3E2723;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: #8D6E63;
+      background: #FFFFFF;
+    }
+    .tag-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .tag-btn {
+      flex-shrink: 0;
+      background: #F5EFE6;
+      color: #5D4037;
+      border: 1px solid #E6DCD0;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .tag-btn.active {
+      background: #4A3222;
+      color: #FAF6F0;
+      border-color: #4A3222;
+    }
+
+    /* 見出し */
+    .sec-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .sec-sub {
+      font-size: 11px;
+      font-weight: bold;
+      color: #8D6E63;
+      letter-spacing: 0.08em;
+      display: block;
+    }
+    .sec-title {
+      margin: 2px 0 0;
+      font-size: 20px;
+      font-weight: 800;
+      color: #3E2723;
+    }
+    .count-pill {
+      font-size: 12px;
+      font-weight: bold;
+      color: #795548;
+      background: #EFE6D8;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    /* 記事グリッド */
+    .article-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 700px) {
+      .article-grid { grid-template-columns: 1fr; }
+    }
+    .article-card {
+      background: #FFFFFF;
+      border: 1px solid #E6DCD0;
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(62, 39, 35, 0.05);
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .article-card:hover {
+      border-color: #A1887F;
+      transform: translateY(-2px);
+    }
+    .card-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .badge-new {
+      background: #C62828;
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+    .badge-tag {
+      background: #EFE6D8;
+      color: #4A3222;
+      font-size: 11px;
+      font-weight: bold;
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+    .card-date {
+      font-size: 11px;
+      color: #8D6E63;
+      margin-left: auto;
+    }
+    .card-title {
+      margin: 0 0 8px;
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.45;
+      color: #3E2723;
+    }
+    .card-lead {
+      margin: 0 0 12px;
+      font-size: 12px;
+      color: #6D4C41;
+      line-height: 1.6;
+    }
+    .sample-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 14px;
+    }
+    .sample-chip {
+      background: #FAF6F0;
+      border: 1px solid #E6DCD0;
+      color: #5D4037;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .card-foot {
+      border-top: 1px solid #F0E6D8;
+      padding-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .card-count { color: #795548; }
+    .card-link { color: #4A3222; }
+
+    /* フッター */
+    .site-footer {
+      background: #3E2723;
+      color: #D7CCC8;
+      text-align: center;
+      padding: 32px 16px;
+      font-size: 12px;
+      border-top: 4px solid #8D6E63;
+    }
+    .footer-title {
+      font-size: 15px;
+      font-weight: bold;
+      color: #FAF6F0;
+      margin: 0 0 8px;
+    }
+    .footer-note {
+      color: #BCAAA4;
+      max-width: 520px;
+      margin: 0 auto 10px;
+    }
+    .footer-pr {
+      color: #A1887F;
+      font-size: 11px;
+      margin: 0;
+    }
+    .empty-box {
+      grid-column: 1 / -1;
+      background: #FFFFFF;
+      border: 1px solid #E6DCD0;
+      border-radius: 16px;
+      padding: 36px 16px;
+      text-align: center;
+      font-size: 14px;
+      color: #795548;
     }
   </style>
 </head>
-<body class="antialiased selection:bg-amber-200 selection:text-amber-950">
+<body>
 
-  <header class="bg-[#FAF6F0]/90 backdrop-blur-md border-b border-[#E6DCD0] sticky top-0 z-30">
-    <div class="max-w-4xl mx-auto px-4 h-14 flex items-center justify-between">
-      <a href="index.html" class="flex items-center gap-2.5 group">
-        <span class="w-8 h-8 rounded-full bg-[#4A3222] text-[#FAF6F0] flex items-center justify-center text-sm shadow-sm group-hover:scale-105 transition">☕</span>
-        <div>
-          <span class="font-serif-jp font-extrabold text-lg tracking-wide text-[#3E2723]">マンガ蔵</span>
-          <span class="hidden sm:inline-block text-[11px] text-[#795548] ml-2 font-medium">Kindle名作・高還元セール速報</span>
-        </div>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon">☕</span>
+        <span>マンガ蔵<span class="brand-sub">Kindle名作・高還元セール速報</span></span>
       </a>
-      <div class="flex items-center gap-2">
-        <span class="hidden md:inline-flex items-center gap-1 text-[11px] font-bold text-[#5D4037] bg-[#EFE6D8] px-2.5 py-1 rounded-full">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span> 毎日自動更新
-        </span>
-        <a href="[https://x.com/book___kura](https://x.com/book___kura)" target="_blank" rel="noopener noreferrer" class="text-xs font-bold bg-[#3E2723] text-[#FAF6F0] px-3.5 py-1.5 rounded-full hover:bg-[#5D4037] transition shadow-sm">
-          𝕏 速報をフォロー
-        </a>
-      </div>
+      <a href="https://x.com/book___kura" target="_blank" rel="noopener noreferrer" class="x-btn">
+        𝕏 速報をフォロー
+      </a>
     </div>
   </header>
 
-  <main class="max-w-4xl mx-auto px-4 pt-5 pb-12">
-
-    <section class="mb-7">
-      <div class="relative rounded-2xl overflow-hidden border-2 border-[#E6DCD0] shadow-md bg-[#F5EFE6]">
-        <img src="banner.jpg" alt="マンガ蔵 Kindle名作・高還元セール速報" class="w-full h-auto max-h-[260px] object-cover object-center">
-        <div class="bg-gradient-to-r from-[#3E2723] to-[#5D4037] text-[#FAF6F0] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <p class="font-medium">📚 広告ベタ貼りなし。50%以上還元・99円セール・1〜3巻無料の名作を毎日厳選してお届けします。</p>
-          <span id="lastUpdatedBadge" class="text-[11px] text-amber-200 font-bold shrink-0"></span>
-        </div>
+  <main class="container">
+    <section class="hero-card">
+      <img src="banner.jpg" alt="マンガ蔵 Kindle名作・高還元セール速報" class="hero-img">
+      <div class="hero-caption">
+        <span>📚 広告ベタ貼りなし。50%以上還元・99円セール・1〜3巻無料の名作を毎日厳選してお届けします。</span>
+        <span id="lastUpdatedBadge" class="hero-updated"></span>
       </div>
     </section>
 
-    <section class="bg-white/90 border border-[#E6DCD0] rounded-2xl p-4 sm:p-5 mb-7 shadow-sm">
-      <div class="relative mb-3.5">
-        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8D6E63] text-sm">🔍</span>
-        <input id="searchInput" type="text" placeholder="作品名・著者・セール内容で検索（例：99円、50%還元、異世界、完結）"
-          class="w-full bg-[#FAF6F0] border border-[#DFD3C3] rounded-xl pl-10 pr-4 py-2.5 text-sm text-[#3E2723] placeholder-[#A1887F] focus:outline-none focus:border-[#8D6E63] focus:bg-white transition">
-      </div>
-
-      <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar" id="tagBar">
-        <button data-cat="ALL" class="tag-btn shrink-0 bg-[#4A3222] text-[#FAF6F0] text-xs font-bold px-3.5 py-1.5 rounded-full shadow-sm transition">
-          すべて表示
-        </button>
-        <button data-cat="99円セール" class="tag-btn shrink-0 bg-[#F5EFE6] text-[#5D4037] border border-[#E6DCD0] text-xs font-bold px-3.5 py-1.5 rounded-full hover:bg-[#EFE6D8] transition">
-          🏷️ 99円・大幅割引
-        </button>
-        <button data-cat="50%還元" class="tag-btn shrink-0 bg-[#F5EFE6] text-[#5D4037] border border-[#E6DCD0] text-xs font-bold px-3.5 py-1.5 rounded-full hover:bg-[#EFE6D8] transition">
-          ✨ 50%以上ポイント還元
-        </button>
-        <button data-cat="無料コミック" class="tag-btn shrink-0 bg-[#F5EFE6] text-[#5D4037] border border-[#E6DCD0] text-xs font-bold px-3.5 py-1.5 rounded-full hover:bg-[#EFE6D8] transition">
-          📖 1〜3巻無料
-        </button>
-        <button data-cat="完結名作" class="tag-btn shrink-0 bg-[#F5EFE6] text-[#5D4037] border border-[#E6DCD0] text-xs font-bold px-3.5 py-1.5 rounded-full hover:bg-[#EFE6D8] transition">
-          📚 完結イッキ読み
-        </button>
+    <section class="filter-box">
+      <input id="searchInput" class="search-input" type="text" placeholder="🔍 作品名・著者・セール内容で検索（例：99円、50%還元、異世界、完結）">
+      <div class="tag-bar" id="tagBar">
+        <button data-cat="ALL" class="tag-btn active">すべて表示</button>
+        <button data-cat="99円セール" class="tag-btn">🏷️ 99円・大幅割引</button>
+        <button data-cat="50%還元" class="tag-btn">✨ 50%以上ポイント還元</button>
+        <button data-cat="無料コミック" class="tag-btn">📖 1〜3巻無料</button>
+        <button data-cat="完結名作" class="tag-btn">📚 完結イッキ読み</button>
       </div>
     </section>
 
-    <div class="flex items-end justify-between mb-4 px-1">
+    <div class="sec-head">
       <div>
-        <span class="text-[11px] font-bold tracking-wider text-[#8D6E63] uppercase">DAILY CURATED FAIR</span>
-        <h1 class="font-serif-jp text-xl sm:text-2xl font-extrabold text-[#3E2723]">本日のKindleセール特集棚</h1>
+        <span class="sec-sub">DAILY CURATED FAIR</span>
+        <h1 class="sec-title">本日のKindleセール特集棚</h1>
       </div>
-      <span id="countLabel" class="text-xs font-bold text-[#795548] bg-[#EFE6D8] px-3 py-1 rounded-full"></span>
+      <span id="countLabel" class="count-pill"></span>
     </div>
 
-    <div id="articleList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div class="col-span-full bg-white border border-[#E6DCD0] rounded-2xl p-10 text-center text-sm text-[#795548]">
-        ☕ 本棚を準備しています...
-      </div>
+    <div id="articleList" class="article-grid">
+      <div class="empty-box">☕ 本棚を準備しています...</div>
     </div>
-
   </main>
 
-  <footer class="bg-[#3E2723] text-[#D7CCC8] text-xs py-10 mt-8 border-t-4 border-[#8D6E63]">
-    <div class="max-w-4xl mx-auto px-4 text-center space-y-2.5">
-      <p class="font-serif-jp font-bold text-base text-[#FAF6F0]">☕ マンガ蔵 – Kindle名作・高還元セール速報</p>
-      <p class="text-[#BCAAA4] max-w-lg mx-auto leading-relaxed">
-        Kindleの大型ポイント還元・99円均一・無料キャンペーンから、大人の読書時間にぴったりの名作を毎日厳選して紹介しています。
-      </p>
-      <p class="text-[11px] text-[#A1887F] pt-2">
-        Amazonのアソシエイトとして、当メディアは適格販売により収入を得ています。
-      </p>
-    </div>
+  <footer class="site-footer">
+    <p class="footer-title">☕ マンガ蔵 – Kindle名作・高還元セール速報</p>
+    <p class="footer-note">Kindleの大型ポイント還元・99円均一・無料キャンペーンから、大人の読書時間にぴったりの名作を毎日厳選して紹介しています。</p>
+    <p class="footer-pr">Amazonのアソシエイトとして、当メディアは適格販売により収入を得ています。</p>
   </footer>
 
   <script>
     let allArticles = [];
     let currentTag = "ALL";
-
-    const tagBadgeColors = {
-      "99円セール": "bg-rose-100 text-rose-800 border-rose-200",
-      "50%還元": "bg-amber-100 text-amber-900 border-amber-200",
-      "無料コミック": "bg-emerald-100 text-emerald-900 border-emerald-200",
-      "完結名作": "bg-indigo-100 text-indigo-900 border-indigo-200"
-    };
 
     function render() {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
@@ -131,39 +384,27 @@
       const box = document.getElementById("articleList");
 
       if (!filtered.length) {
-        box.innerHTML = `<div class="col-span-full bg-white border border-[#E6DCD0] rounded-2xl p-10 text-center text-sm text-[#795548]">該当する特集が見つかりませんでした。別のキーワードやタグをお試しください。</div>`;
+        box.innerHTML = `<div class="empty-box">該当する特集が見つかりませんでした。別のキーワードやタグをお試しください。</div>`;
         return;
       }
 
       box.innerHTML = filtered.map((a, idx) => {
-        const badgeStyle = tagBadgeColors[a.tag] || "bg-[#EFE6D8] text-[#4A3222] border-[#DFD3C3]";
-        const sampleTitles = (a.titles || []).slice(0, 3).map(t => `<span class="inline-block bg-[#FAF6F0] border border-[#E6DCD0] text-[#5D4037] text-[11px] px-2 py-0.5 rounded">『${t}』</span>`).join(" ");
-
+        const sampleTitles = (a.titles || []).slice(0, 3).map(t => `<span class="sample-chip">『${t}』</span>`).join("");
         return `
-        <a href="${a.path}" class="group flex flex-col justify-between bg-white border border-[#E6DCD0] rounded-2xl p-5 shadow-sm hover:shadow-md hover:border-[#A1887F] hover:-translate-y-0.5 transition duration-200">
+        <a href="${a.path}" class="article-card">
           <div>
-            <div class="flex items-center gap-2 mb-2.5">
-              ${idx === 0 ? '<span class="bg-[#C62828] text-white text-[10px] font-black px-2 py-0.5 rounded-md tracking-wider">NEW</span>' : ''}
-              <span class="border ${badgeStyle} text-[11px] font-bold px-2.5 py-0.5 rounded-full">${a.tag}</span>
-              <span class="text-xs text-[#8D6E63] ml-auto">${a.date}</span>
+            <div class="card-meta">
+              ${idx === 0 ? '<span class="badge-new">NEW</span>' : ''}
+              <span class="badge-tag">${a.tag}</span>
+              <span class="card-date">${a.date}</span>
             </div>
-
-            <h2 class="font-serif-jp text-base sm:text-lg font-extrabold text-[#3E2723] leading-snug mb-2 group-hover:text-[#8D6E63] transition">
-              ${a.title}
-            </h2>
-
-            <p class="text-xs text-[#6D4C41] leading-relaxed line-clamp-2 mb-3">
-              ${a.lead}
-            </p>
-
-            <div class="flex flex-wrap gap-1 mb-4">
-              ${sampleTitles}
-            </div>
+            <h2 class="card-title">${a.title}</h2>
+            <p class="card-lead">${a.lead}</p>
+            <div class="sample-chips">${sampleTitles}</div>
           </div>
-
-          <div class="pt-3 border-t border-[#F0E6D8] flex items-center justify-between text-xs">
-            <span class="font-bold text-[#795548]">📚 厳選 ${a.count} 作品収録</span>
-            <span class="font-bold text-[#4A3222] group-hover:translate-x-1 transition">特集を読む →</span>
+          <div class="card-foot">
+            <span class="card-count">📚 厳選 ${a.count} 作品収録</span>
+            <span class="card-link">特集を読む →</span>
           </div>
         </a>`;
       }).join("");
@@ -172,10 +413,8 @@
     document.querySelectorAll(".tag-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         currentTag = btn.dataset.cat;
-        document.querySelectorAll(".tag-btn").forEach(b => {
-          b.className = "tag-btn shrink-0 bg-[#F5EFE6] text-[#5D4037] border border-[#E6DCD0] text-xs font-bold px-3.5 py-1.5 rounded-full hover:bg-[#EFE6D8] transition";
-        });
-        btn.className = "tag-btn shrink-0 bg-[#4A3222] text-[#FAF6F0] text-xs font-bold px-3.5 py-1.5 rounded-full shadow-sm transition";
+        document.querySelectorAll(".tag-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
         render();
       });
     });
@@ -192,7 +431,7 @@
         render();
       })
       .catch(() => {
-        document.getElementById("articleList").innerHTML = `<div class="col-span-full bg-white border border-[#E6DCD0] rounded-2xl p-10 text-center text-sm text-[#795548]">GitHub Actionsを実行すると最初の特集記事が自動生成されます！</div>`;
+        document.getElementById("articleList").innerHTML = `<div class="empty-box">GitHub Actionsを実行すると最初の特集記事が自動生成されます！</div>`;
       });
   </script>
 </body>
