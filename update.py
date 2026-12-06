@@ -1,4 +1,4 @@
-import os, json, re, random, time, base64, urllib.request
+import os, json, re, random, time, urllib.request
 from datetime import datetime, timezone, timedelta
 from email.utils import format_datetime
 from urllib.parse import quote
@@ -65,35 +65,6 @@ def find_kindle_asin_and_cover(title, author, sec):
         pass
 
   return asin, (cover or make_svg(title, author, sec))
-
-def post_to_x(text):
-  cid = os.environ.get("X_CLIENT_ID")
-  csec = os.environ.get("X_CLIENT_SECRET")
-  rt = json.load(open("x_token.json")).get("refresh_token") if os.path.exists("x_token.json") else os.environ.get("X_REFRESH_TOKEN")
-  if not all([cid, csec, rt]):
-    print("X OAuth 2.0 credentials not set. Skipping.")
-    return
-  try:
-    auth = base64.b64encode(f"{cid}:{csec}".encode()).decode()
-    body = f"grant_type=refresh_token&refresh_token={quote(rt)}".encode()
-    req = urllib.request.Request(
-      "https://api.x.com/2/oauth2/token",
-      data=body,
-      headers={"Authorization": f"Basic {auth}", "Content-Type": "application/x-www-form-urlencoded"}
-    )
-    with urllib.request.urlopen(req, timeout=10) as r:
-      tok = json.loads(r.read().decode())
-    json.dump({"refresh_token": tok["refresh_token"]}, open("x_token.json", "w"))
-
-    t_req = urllib.request.Request(
-      "https://api.x.com/2/tweets",
-      data=json.dumps({"text": text}).encode(),
-      headers={"Authorization": f"Bearer {tok['access_token']}", "Content-Type": "application/json"}
-    )
-    with urllib.request.urlopen(t_req, timeout=10) as tr:
-      print("Posted to X successfully:", tr.read().decode())
-  except Exception as e:
-    print("X post failed:", e)
 
 jst = timezone(timedelta(hours=9))
 now = datetime.now(jst)
@@ -184,5 +155,4 @@ open("feed.xml", "w", encoding="utf-8").write(rss)
 sm = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="[http://www.sitemaps.org/schemas/sitemap/0.9](http://www.sitemaps.org/schemas/sitemap/0.9)">' + f'<url><loc>{BASE_URL}/</loc></url>' + "".join(f'<url><loc>{BASE_URL}/{a["path"]}</loc></url>' for a in articles[:60]) + '</urlset>'
 open("sitemap.xml", "w", encoding="utf-8").write(sm)
 
-post_to_x(x_body)
 print("Done:", path)
