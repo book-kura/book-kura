@@ -1,4 +1,5 @@
-import os, json, re, random
+import os, json, re, random, time
+import urllib.request
 from datetime import datetime, timezone, timedelta
 from email.utils import format_datetime
 from urllib.parse import quote
@@ -35,6 +36,23 @@ def make_cover_svg(title, author, section):
     f'</svg>'
   )
   return "data:image/svg+xml;utf8," + quote(svg)
+
+def get_book_cover(title, author, section):
+  try:
+    q = quote(f"intitle:{title}")
+    url = f"https://www.googleapis.com/books/v1/volumes?q={q}&langRestrict=ja&maxResults=3"
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=5) as resp:
+      res_data = json.loads(resp.read().decode("utf-8"))
+      for item in res_data.get("items", []):
+        links = item.get("volumeInfo", {}).get("imageLinks", {})
+        thumb = links.get("thumbnail") or links.get("smallThumbnail")
+        if thumb:
+          time.sleep(0.15)
+          return thumb.replace("http://", "https://")
+  except Exception:
+    pass
+  return make_cover_svg(title, author, section)
 
 jst = timezone(timedelta(hours=9))
 now = datetime.now(jst)
@@ -93,7 +111,7 @@ if not items:
 for it in items:
   q = quote(it.get("search_query", it["title"]))
   it["url"] = "[https://www.amazon.co.jp/s?k=](https://www.amazon.co.jp/s?k=)" + q + "&i=digital-text&tag=" + TAG
-  it["image_url"] = make_cover_svg(it["title"], it.get("author", ""), it.get("section", "male"))
+  it["image_url"] = get_book_cover(it["title"], it.get("author", ""), it.get("section", "male"))
 
 male_items = [x for x in items if x.get("section") == "male"]
 female_items = [x for x in items if x.get("section") == "female"]
@@ -103,7 +121,7 @@ def render_cards(item_list):
   for it in item_list:
     cards.append(f"""
     <div class="book-card">
-      <img src="{it['image_url']}" alt="{it['title']}" class="book-cover">
+      <img src="{it['image_url']}" alt="{it['title']}" class="book-cover" loading="lazy">
       <div class="book-body">
         <div>
           <div class="book-meta">
@@ -316,6 +334,7 @@ article_html = f"""<!DOCTYPE html>
       object-fit: cover;
       border-radius: 8px;
       border: 1px solid #E6DCD0;
+      background: #FAF6F0;
       flex-shrink: 0;
     }}
     .book-body {{
