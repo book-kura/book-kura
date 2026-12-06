@@ -37,21 +37,49 @@ def make_cover_svg(title, author, section):
   )
   return "data:image/svg+xml;utf8," + quote(svg)
 
-def get_book_cover(title, author, section):
+def fetch_openbd_cover(isbn):
   try:
-    q = quote(f"intitle:{title}")
-    url = f"https://www.googleapis.com/books/v1/volumes?q={q}&langRestrict=ja&maxResults=3"
+    url = f"https://api.openbd.jp/v1/get?isbn={isbn}"
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=5) as resp:
-      res_data = json.loads(resp.read().decode("utf-8"))
-      for item in res_data.get("items", []):
-        links = item.get("volumeInfo", {}).get("imageLinks", {})
-        thumb = links.get("thumbnail") or links.get("smallThumbnail")
-        if thumb:
-          time.sleep(0.15)
-          return thumb.replace("http://", "https://")
+    with urllib.request.urlopen(req, timeout=4) as resp:
+      arr = json.loads(resp.read().decode("utf-8"))
+      if arr and arr[0]:
+        cover = arr[0].get("summary", {}).get("cover", "")
+        if cover and cover.startswith("http"):
+          return cover.replace("http://", "https://")
   except Exception:
     pass
+  return ""
+
+def get_book_cover(title, author, section):
+  queries = [f"{title} コミック", title]
+  isbns = []
+  for raw_q in queries:
+    try:
+      q = quote(raw_q)
+      url = f"https://www.googleapis.com/books/v1/volumes?q={q}&maxResults=5"
+      req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+      with urllib.request.urlopen(req, timeout=5) as resp:
+        res_data = json.loads(resp.read().decode("utf-8"))
+        for item in res_data.get("items", []):
+          vol = item.get("volumeInfo", {})
+          for ident in vol.get("industryIdentifiers", []):
+            val = ident.get("identifier", "")
+            if len(val) in (10, 13) and val not in isbns:
+              isbns.append(val)
+          links = vol.get("imageLinks", {})
+          thumb = links.get("thumbnail") or links.get("smallThumbnail")
+          if thumb:
+            time.sleep(0.15)
+            return thumb.replace("http://", "https://")
+    except Exception:
+      pass
+
+  for isbn in isbns[:2]:
+    cover = fetch_openbd_cover(isbn)
+    if cover:
+      return cover
+
   return make_cover_svg(title, author, section)
 
 jst = timezone(timedelta(hours=9))
@@ -108,10 +136,16 @@ items = data.get("items", [])
 if not items:
   raise ValueError("Empty")
 
+real_cover_count = 0
 for it in items:
   q = quote(it.get("search_query", it["title"]))
   it["url"] = "[https://www.amazon.co.jp/s?k=](https://www.amazon.co.jp/s?k=)" + q + "&i=digital-text&tag=" + TAG
-  it["image_url"] = get_book_cover(it["title"], it.get("author", ""), it.get("section", "male"))
+  img_url = get_book_cover(it["title"], it.get("author", ""), it.get("section", "male"))
+  if img_url.startswith("http"):
+    real_cover_count += 1
+  it["image_url"] = img_url
+
+print(f"Real covers fetched: {real_cover_count} / {len(items)}")
 
 male_items = [x for x in items if x.get("section") == "male"]
 female_items = [x for x in items if x.get("section") == "female"]
